@@ -1,0 +1,379 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 4%;
+    --primary: 0 0% 4%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 42%;
+    --accent: 0 0% 94%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 0% 4%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 90%;
+    --input: 0 0% 86%;
+    --ring: 0 0% 4%;
+    --radius: 0.75rem;
+    --surface: #fafafa;
+    --surface-2: #f5f5f5;
+    --ink: #0a0a0a;
+    --line: #e5e5e5;
+  }
+
+  .dark {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 0 0% 14%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 0% 98%;
+    --destructive-foreground: 0 0% 4%;
+    --border: 0 0% 15%;
+    --input: 0 0% 20%;
+    --ring: 0 0% 98%;
+    --surface: #141414;
+    --surface-2: #1a1a1a;
+    --ink: #fafafa;
+    --line: #262626;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: hidden;
+  }
+
+  html[lang='ar'] body {
+    font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
+  }
+
+  /* Thin monochrome scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+}
+
+@layer components {
+  .surface {
+    background-color: var(--surface);
+  }
+  .surface-2 {
+    background-color: var(--surface-2);
+  }
+  .hairline {
+    border-color: var(--line);
+  }
+  .card-mono {
+    @apply rounded-xl border bg-card text-card-foreground;
+  }
+  .mono-grid {
+    background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-muted;
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground;
+  }
+  .prose-mono {
+    @apply text-[15px] leading-7 text-foreground;
+  }
+  .prose-mono h1 {
+    @apply mb-3 mt-6 text-2xl font-bold tracking-tight first:mt-0;
+  }
+  .prose-mono h2 {
+    @apply mb-2 mt-6 text-xl font-semibold tracking-tight first:mt-0;
+  }
+  .prose-mono h3 {
+    @apply mb-2 mt-5 text-base font-semibold first:mt-0;
+  }
+  .prose-mono p {
+    @apply my-2.5;
+  }
+  .prose-mono ul {
+    @apply my-2.5 list-disc space-y-1 ps-5;
+  }
+  .prose-mono ol {
+    @apply my-2.5 list-decimal space-y-1 ps-5;
+  }
+  .prose-mono strong {
+    @apply font-semibold;
+  }
+  .prose-mono code {
+    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
+  }
+  .prose-mono pre {
+    @apply my-3 overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-xs leading-6;
+  }
+  .prose-mono pre code {
+    @apply bg-transparent p-0;
+  }
+  .prose-mono blockquote {
+    @apply my-3 border-s-2 ps-3 text-muted-foreground;
+  }
+  .prose-mono a {
+    @apply underline underline-offset-4;
+  }
+  .prose-mono table {
+    @apply my-3 w-full border-collapse text-sm;
+  }
+  .prose-mono th,
+  .prose-mono td {
+    @apply border px-2 py-1.5 text-start;
+  }
+  .prose-mono hr {
+    @apply my-5 border-border;
+  }
+}
+
+/* ---------- react-toastify: palette-aware monochrome overrides ---------- */
+:root {
+  --toastify-color-light: var(--toast-bg, #ffffff);
+  --toastify-color-dark: var(--toast-bg, #141414);
+  --toastify-text-color-light: var(--toast-fg, #0a0a0a);
+  --toastify-text-color-dark: var(--toast-fg, #fafafa);
+  --toastify-color-info: var(--toast-accent, #0a0a0a);
+  --toastify-color-success: var(--toast-accent, #0a0a0a);
+  --toastify-color-warning: var(--toast-accent, #0a0a0a);
+  --toastify-color-error: var(--toast-accent, #0a0a0a);
+  --toastify-color-progress-light: var(--toast-accent, #0a0a0a);
+  --toastify-color-progress-dark: var(--toast-accent, #fafafa);
+  --toastify-color-progress-bg: var(--toast-progress-bg, #e5e5e5);
+  --toastify-color-progress-info: var(--toast-accent, #0a0a0a);
+  --toastify-color-progress-success: var(--toast-accent, #0a0a0a);
+  --toastify-color-progress-warning: var(--toast-accent, #0a0a0a);
+  --toastify-color-progress-error: var(--toast-accent, #0a0a0a);
+  --toastify-font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --toastify-z-index: 9999;
+}
+
+.Toastify__toast-container {
+  width: min(380px, calc(100vw - 24px));
+  padding: 0;
+  z-index: 9999;
+}
+
+.Toastify__toast {
+  border-radius: 12px;
+  border: 1px solid var(--toast-border, #e5e5e5);
+  border-inline-start: 3px solid var(--toast-accent, #0a0a0a);
+  background: var(--toast-bg, #ffffff);
+  color: var(--toast-fg, #0a0a0a);
+  box-shadow: var(--toast-shadow, 0 8px 24px rgb(10 10 10 / 0.08));
+  padding: 12px 14px;
+  min-height: 56px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.dark .Toastify__toast {
+  background: var(--toast-bg, #141414);
+  color: var(--toast-fg, #fafafa);
+  border-color: var(--toast-border, #262626);
+  border-inline-start-color: var(--toast-accent, #fafafa);
+  box-shadow: var(--toast-shadow, 0 8px 24px rgb(0 0 0 / 0.45));
+}
+
+.Toastify__toast--error {
+  border-inline-start-width: 5px;
+}
+.Toastify__toast--warning {
+  border-inline-start-width: 4px;
+  border-inline-start-style: double;
+}
+.Toastify__toast--success {
+  border-inline-start-width: 3px;
+}
+.Toastify__toast--info {
+  border-inline-start-width: 2px;
+}
+
+.Toastify__toast-body {
+  padding: 0;
+  margin: 0;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.Toastify__toast-icon {
+  width: 18px;
+  margin-inline-end: 2px;
+  color: currentColor;
+}
+
+.Toastify__close-button {
+  color: currentColor;
+  opacity: 0.45;
+  align-self: flex-start;
+  padding: 0;
+  margin-inline-start: 6px;
+}
+.Toastify__close-button:hover {
+  opacity: 1;
+}
+
+.Toastify__progress-bar {
+  height: 2px;
+  background: var(--toast-accent, #0a0a0a);
+  opacity: 0.85;
+}
+.dark .Toastify__progress-bar {
+  background: var(--toast-accent, #fafafa);
+}
+.Toastify__progress-bar--bg {
+  background: var(--toast-progress-bg, #e5e5e5);
+  opacity: 1;
+}
+.dark .Toastify__progress-bar--bg {
+  background: var(--toast-progress-bg, #262626);
+}
+
+.toast-action {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.toast-action:hover {
+  background: var(--toast-accent, #0a0a0a);
+  color: var(--toast-bg, #ffffff);
+}
+.dark .toast-action:hover {
+  background: var(--toast-accent, #fafafa);
+  color: var(--toast-bg, #0a0a0a);
+}
+
+/* ---------- Print view: clean monochrome study sheet ---------- */
+@media print {
+  .no-print,
+  aside,
+  nav,
+  header.app-header,
+  .Toastify__toast-container {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  .print-area {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  .print-area * {
+    color: #000000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .print-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  @page {
+    margin: 16mm;
+  }
+}
+
+@keyframes wave-bar {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.wave-bar {
+  transform-origin: center;
+  animation: wave-bar 0.75s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

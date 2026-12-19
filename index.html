@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="scroll-smooth" data-theme-palette="monochrome" data-theme-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="description" content="MonoStudy AI — a bilingual AI study platform with monochrome, purple, blue, and orange themes." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>MonoStudy AI</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('monostudy:ui');
+          var ui = raw ? JSON.parse(raw) : {};
+          var palettes = { monochrome: { light: '#FFFFFF', dark: '#0A0A0A' }, purple: { light: '#FAF8FF', dark: '#120F1A' }, blue: { light: '#F6F9FE', dark: '#0B1220' }, orange: { light: '#FFF9F5', dark: '#17110D' } };
+          var palette = palettes[ui.themePalette] ? ui.themePalette : 'monochrome';
+          var colorMode = ['light', 'dark', 'system'].indexOf(ui.colorMode) >= 0 ? ui.colorMode : (ui.theme === 'light' || ui.theme === 'dark' ? ui.theme : 'system');
+          var dark = colorMode === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : colorMode === 'dark';
+          var mode = dark ? 'dark' : 'light';
+          var lang = ui.language || 'en';
+          var root = document.documentElement;
+          root.classList.toggle('dark', dark);
+          root.setAttribute('data-theme-palette', palette);
+          root.setAttribute('data-theme-mode', mode);
+          root.style.colorScheme = mode;
+          root.lang = lang;
+          root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', palettes[palette][mode]);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

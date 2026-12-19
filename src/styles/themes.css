@@ -1,0 +1,339 @@
+/* =====================================================================
+   MonoStudy AI — optional color palettes
+   Palette is set on <html data-theme-palette="monochrome|purple|blue|orange">
+   Resolved appearance is set on <html data-theme-mode="light|dark">.
+   Monochrome values are identical to the original black & white base.
+   ===================================================================== */
+
+html {
+  color-scheme: light;
+}
+html[data-theme-mode='dark'] {
+  color-scheme: dark;
+}
+
+/* ---------- MONOCHROME (default, exact base) ---------- */
+html[data-theme-palette='monochrome'],
+html[data-theme-palette='monochrome'][data-theme-mode='light'] {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 4%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 4%;
+  --primary: 0 0% 4%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 9%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 42%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 9%;
+  --destructive: 0 0% 4%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 90%;
+  --input: 0 0% 86%;
+  --ring: 0 0% 4%;
+  --surface: #fafafa;
+  --surface-2: #f5f5f5;
+  --ink: #0a0a0a;
+  --line: #e5e5e5;
+
+  --chart-1: hsl(0 0% 4%);
+  --chart-2: hsl(0 0% 42%);
+  --chart-grid: hsl(0 0% 90%);
+
+  --toast-bg: #ffffff;
+  --toast-fg: #0a0a0a;
+  --toast-border: #e5e5e5;
+  --toast-accent: #0a0a0a;
+  --toast-progress-bg: #e5e5e5;
+  --toast-shadow: 0 8px 24px rgb(10 10 10 / 0.08);
+}
+html[data-theme-palette='monochrome'][data-theme-mode='dark'],
+html[data-theme-palette='monochrome'].dark {
+  --background: 0 0% 4%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 98%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 4%;
+  --secondary: 0 0% 10%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 0 0% 64%;
+  --accent: 0 0% 14%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 0% 98%;
+  --destructive-foreground: 0 0% 4%;
+  --border: 0 0% 15%;
+  --input: 0 0% 20%;
+  --ring: 0 0% 98%;
+  --surface: #141414;
+  --surface-2: #1a1a1a;
+  --ink: #fafafa;
+  --line: #262626;
+
+  --chart-1: hsl(0 0% 98%);
+  --chart-2: hsl(0 0% 64%);
+  --chart-grid: hsl(0 0% 15%);
+
+  --toast-bg: #141414;
+  --toast-fg: #fafafa;
+  --toast-border: #262626;
+  --toast-accent: #fafafa;
+  --toast-progress-bg: #262626;
+  --toast-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+/* ---------- PURPLE ---------- */
+html[data-theme-palette='purple'],
+html[data-theme-palette='purple'][data-theme-mode='light'] {
+  --background: 255 100% 99%;
+  --foreground: 249 27% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 249 27% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 249 27% 14%;
+  --primary: 263 70% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 262 100% 97%;
+  --secondary-foreground: 263 60% 30%;
+  --muted: 258 40% 95%;
+  --muted-foreground: 254 14% 38%;
+  --accent: 262 70% 94%;
+  --accent-foreground: 263 55% 30%;
+  --destructive: 263 70% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 260 30% 88%;
+  --input: 260 25% 82%;
+  --ring: 263 70% 50%;
+  --surface: #f6f2ff;
+  --surface-2: #efe9ff;
+  --ink: #1e1b2e;
+  --line: #e4ddf5;
+
+  --chart-1: #6d28d9;
+  --chart-2: #7c3aed;
+  --chart-grid: #e4ddf5;
+
+  --toast-bg: #ffffff;
+  --toast-fg: #1e1b2e;
+  --toast-border: #e4ddf5;
+  --toast-accent: #6d28d9;
+  --toast-progress-bg: #e4ddf5;
+  --toast-shadow: 0 8px 24px rgb(30 27 46 / 0.12);
+}
+html[data-theme-palette='purple'][data-theme-mode='dark'],
+html[data-theme-palette='purple'].dark {
+  --background: 258 27% 8%;
+  --foreground: 255 100% 97%;
+  --card: 255 27% 12%;
+  --card-foreground: 255 100% 97%;
+  --popover: 255 27% 12%;
+  --popover-foreground: 255 100% 97%;
+  --primary: 255 92% 76%;
+  --primary-foreground: 249 27% 14%;
+  --secondary: 256 26% 16%;
+  --secondary-foreground: 255 100% 97%;
+  --muted: 256 22% 15%;
+  --muted-foreground: 258 20% 75%;
+  --accent: 256 30% 20%;
+  --accent-foreground: 255 100% 97%;
+  --destructive: 255 92% 76%;
+  --destructive-foreground: 249 27% 14%;
+  --border: 256 22% 22%;
+  --input: 256 20% 30%;
+  --ring: 255 95% 85%;
+  --surface: #17131f;
+  --surface-2: #1e1929;
+  --ink: #f5f3ff;
+  --line: #2e2740;
+
+  --chart-1: #a78bfa;
+  --chart-2: #c4b5fd;
+  --chart-grid: #2e2740;
+
+  --toast-bg: #1a1626;
+  --toast-fg: #f5f3ff;
+  --toast-border: #2e2740;
+  --toast-accent: #a78bfa;
+  --toast-progress-bg: #2e2740;
+  --toast-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- BLUE ---------- */
+html[data-theme-palette='blue'],
+html[data-theme-palette='blue'][data-theme-mode='light'] {
+  --background: 214 70% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --primary: 224 76% 48%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 213 91% 95%;
+  --secondary-foreground: 224 60% 28%;
+  --muted: 214 40% 95%;
+  --muted-foreground: 217 21% 37%;
+  --accent: 214 80% 92%;
+  --accent-foreground: 222 47% 18%;
+  --destructive: 224 76% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 30% 87%;
+  --input: 214 25% 80%;
+  --ring: 224 76% 48%;
+  --surface: #f2f6fd;
+  --surface-2: #eaf0fb;
+  --ink: #0f172a;
+  --line: #dce4f2;
+
+  --chart-1: #1d4ed8;
+  --chart-2: #0284c7;
+  --chart-grid: #dce4f2;
+
+  --toast-bg: #ffffff;
+  --toast-fg: #0f172a;
+  --toast-border: #dce4f2;
+  --toast-accent: #1d4ed8;
+  --toast-progress-bg: #dce4f2;
+  --toast-shadow: 0 8px 24px rgb(15 23 42 / 0.1);
+}
+html[data-theme-palette='blue'][data-theme-mode='dark'],
+html[data-theme-palette='blue'].dark {
+  --background: 218 48% 8%;
+  --foreground: 213 100% 97%;
+  --card: 220 44% 12%;
+  --card-foreground: 213 100% 97%;
+  --popover: 220 44% 12%;
+  --popover-foreground: 213 100% 97%;
+  --primary: 213 94% 68%;
+  --primary-foreground: 218 48% 8%;
+  --secondary: 218 43% 16%;
+  --secondary-foreground: 213 100% 97%;
+  --muted: 218 34% 15%;
+  --muted-foreground: 215 28% 74%;
+  --accent: 216 40% 20%;
+  --accent-foreground: 213 100% 97%;
+  --destructive: 213 94% 68%;
+  --destructive-foreground: 218 48% 8%;
+  --border: 217 30% 22%;
+  --input: 217 28% 30%;
+  --ring: 199 93% 60%;
+  --surface: #0f1728;
+  --surface-2: #142036;
+  --ink: #f0f6ff;
+  --line: #1f2d47;
+
+  --chart-1: #60a5fa;
+  --chart-2: #38bdf8;
+  --chart-grid: #1f2d47;
+
+  --toast-bg: #111a2c;
+  --toast-fg: #f0f6ff;
+  --toast-border: #1f2d47;
+  --toast-accent: #60a5fa;
+  --toast-progress-bg: #1f2d47;
+  --toast-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- ORANGE ---------- */
+html[data-theme-palette='orange'],
+html[data-theme-palette='orange'][data-theme-mode='light'] {
+  --background: 28 100% 98%;
+  --foreground: 20 40% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 40% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 40% 12%;
+  --primary: 17 88% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 28 100% 94%;
+  --secondary-foreground: 17 75% 25%;
+  --muted: 30 45% 95%;
+  --muted-foreground: 22 24% 34%;
+  --accent: 28 90% 92%;
+  --accent-foreground: 18 65% 24%;
+  --destructive: 17 88% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 28 35% 87%;
+  --input: 28 30% 80%;
+  --ring: 17 88% 40%;
+  --surface: #fff5ee;
+  --surface-2: #fceee4;
+  --ink: #2a1a12;
+  --line: #f0dfd3;
+
+  --chart-1: #c2410c;
+  --chart-2: #ea580c;
+  --chart-grid: #f0dfd3;
+
+  --toast-bg: #ffffff;
+  --toast-fg: #2a1a12;
+  --toast-border: #f0dfd3;
+  --toast-accent: #c2410c;
+  --toast-progress-bg: #f0dfd3;
+  --toast-shadow: 0 8px 24px rgb(42 26 18 / 0.1);
+}
+html[data-theme-palette='orange'][data-theme-mode='dark'],
+html[data-theme-palette='orange'].dark {
+  --background: 24 28% 7%;
+  --foreground: 27 100% 96%;
+  --card: 24 33% 10%;
+  --card-foreground: 27 100% 96%;
+  --popover: 24 33% 10%;
+  --popover-foreground: 27 100% 96%;
+  --primary: 27 96% 61%;
+  --primary-foreground: 26 57% 7%;
+  --secondary: 25 36% 13%;
+  --secondary-foreground: 27 100% 90%;
+  --muted: 26 26% 14%;
+  --muted-foreground: 24 27% 73%;
+  --accent: 26 32% 19%;
+  --accent-foreground: 27 100% 96%;
+  --destructive: 27 96% 61%;
+  --destructive-foreground: 26 57% 7%;
+  --border: 26 25% 21%;
+  --input: 26 24% 29%;
+  --ring: 30 96% 72%;
+  --surface: #1d140e;
+  --surface-2: #261a12;
+  --ink: #fff4ec;
+  --line: #38261a;
+
+  --chart-1: #fb923c;
+  --chart-2: #fdba74;
+  --chart-grid: #38261a;
+
+  --toast-bg: #221811;
+  --toast-fg: #fff4ec;
+  --toast-border: #38261a;
+  --toast-accent: #fb923c;
+  --toast-progress-bg: #38261a;
+  --toast-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- Palette swatches (used by the picker) ---------- */
+.palette-swatch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+}
+.palette-swatch > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* Smooth, GPU-friendly surface change while keeping motion light. */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+}

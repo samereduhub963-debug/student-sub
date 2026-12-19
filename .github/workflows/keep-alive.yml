@@ -1,0 +1,34 @@
+name: Keep Supabase awake
+
+# Supabase free-tier projects pause after 7 days without activity.
+# This workflow sends a tiny authenticated request every 3 days.
+# Add repository secrets: SUPABASE_URL and SUPABASE_ANON_KEY
+# (Settings -> Secrets and variables -> Actions -> New repository secret).
+
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST endpoint
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Missing SUPABASE_URL or SUPABASE_ANON_KEY repository secret."
+            exit 1
+          fi
+          URL="${SUPABASE_URL%/}/rest/v1/profiles?select=id&limit=1"
+          CODE=$(curl -sS -o /dev/null -w "%{http_code}" "$URL" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "Supabase responded with HTTP $CODE"
+          if [ "$CODE" -lt 200 ] || [ "$CODE" -ge 500 ]; then
+            echo "::error::Supabase is not responding as expected (HTTP $CODE)."
+            exit 1
+          fi

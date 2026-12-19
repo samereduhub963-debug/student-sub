@@ -1,0 +1,368 @@
+=====================================================================
+MonoStudy AI — SETUP GUIDE (English + العربية)
+=====================================================================
+A mobile-first, bilingual (English LTR / Arabic RTL), monochrome AI study
+platform. React + Vite frontend. Supabase only backend (Auth, Postgres,
+Storage, Edge Functions). The Gemini API key lives ONLY in Supabase secrets.
+
+---------------------------------------------------------------------
+0. CURRENT STATUS — WHAT IS DONE AND WHAT IS LEFT (19 Dec 2026)
+---------------------------------------------------------------------
+Project values for this copy of the app:
+  Supabase project ref : txhegfgklnjiivcaksyp
+  Supabase project URL : https://txhegfgklnjiivcaksyp.supabase.co
+  Browser key          : VITE_SUPABASE_ANON_KEY in .env (publishable key)
+  GitHub repository    : https://github.com/alaahamod5th-tech/studend-sub
+
+Security note about the secret key (sb_secret_...):
+  It is NOT in this file and NOT in the repository. It was sent in a chat
+  message, so treat it as exposed. Open Supabase -> Project Settings ->
+  API keys -> Secret keys, rotate it, and keep the new value only on your
+  own machine. A secret key must never go into .env, a VITE_* variable,
+  GitHub, or the frontend. This app does not need it: the server uses
+  GEMINI_API_KEY as a Supabase secret only.
+
+DONE
+  [x] Frontend code, database schema, and Edge Functions are written.
+  [x] .env file created locally with the project URL and browser key.
+  [x] .env is in .gitignore, so keys are not uploaded to GitHub.
+  [ ] Push to GitHub: NOT done yet. The first commit is ready on this
+      machine, but the saved GitHub login (Eng-Alaa-Hamod) is not allowed
+      to write to alaahamod5th-tech/studend-sub. GitHub answered:
+      "Permission to alaahamod5th-tech/studend-sub.git denied".
+      Fix: sign in to GitHub with the owner account, or use a token that
+      has repo scope, then run:
+          git push -u origin main
+
+LEFT (do these in order)
+  0) Push the commit to GitHub (see the note above).
+  2) Run supabase/schema.sql in Supabase -> SQL Editor (one click).
+     Nothing works before this: tables, RLS, RPCs, and the storage bucket
+     come from this file.
+  3) Turn on Authentication -> Providers -> Email, and set
+     Authentication -> URL Configuration (Site URL + Redirect URLs).
+  4) Deploy the two Edge Functions (ai-gateway, delete-account).
+     The npm copy of the Supabase CLI does not run on this Windows
+     machine (error: "No matching Supabase CLI binary package found").
+     Use one of these instead:
+       a) Supabase Dashboard -> Edge Functions -> Deploy new function,
+          and paste supabase/functions/ai-gateway/index.ts.
+          Do the same for delete-account.
+       b) Or install the CLI with Scoop:
+            scoop install supabase
+          then run the commands in section 3.4 below.
+  5) Set the backend secret:
+       supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_KEY
+     (or Dashboard -> Edge Functions -> Secrets).
+  6) Run npm run dev, create an account, and finish onboarding.
+  7) Optional: deploy to Vercel or Netlify, then add the live URL to
+     Supabase Auth URL Configuration.
+  8) Optional: add SUPABASE_URL and SUPABASE_ANON_KEY in GitHub ->
+     Settings -> Secrets and variables -> Actions, for keep-alive.
+
+Tip: after each step, sign out and sign in again, then open
+Settings -> AI status to see if the backend answers.
+
+---------------------------------------------------------------------
+1. WHAT YOU NEED
+---------------------------------------------------------------------
+- Node.js 20 or newer (tested with Node 26) and npm
+- A free Supabase project: https://supabase.com
+- A Gemini API key from Google AI Studio: https://aistudio.google.com/apikey
+- Supabase CLI for Edge Functions:
+    npm install -g supabase
+- A GitHub repository (optional, for the free-tier keep-alive workflow)
+- Vercel or Netlify account (optional, for hosting)
+
+---------------------------------------------------------------------
+2. QUICK START — SEE THE APP IN DEMO MODE (NO BACKEND)
+---------------------------------------------------------------------
+1) Open a terminal in the project folder.
+2) Run:
+     npm install
+     npm run dev
+3) Open http://localhost:5173
+4) The Setup Notice appears. Click "Try the live demo" (or set
+   VITE_DEMO_MODE=true in .env and restart).
+Demo mode stores sample data in your browser only. AI actions use a local
+sample generator. Audio transcription and OCR need the real backend.
+
+---------------------------------------------------------------------
+3. CREATE THE SUPABASE BACKEND
+---------------------------------------------------------------------
+3.1 Create a project
+- Go to https://supabase.com/dashboard -> New project.
+- Wait until the database is ready.
+
+3.2 Run the database schema
+- Open SQL Editor -> New query.
+- Copy the FULL contents of: supabase/schema.sql
+- Click Run.
+This creates:
+- Tables: profiles, subjects, notes, files, quizzes, quiz_attempts,
+  mistakes, flashcards, chat_threads, chat_messages, study_schedules,
+  study_logs, xp_events, user_achievements, daily_quests, ai_cache,
+  usage_counters
+- Strict Row Level Security on every table (users see only their rows).
+- Triggers: profile on signup, storage usage tracking, note XP.
+- RPCs: submit_quiz_attempt, review_flashcard, resolve_mistake,
+  log_study_session, complete_schedule_session, purchase_streak_freeze,
+  get_daily_quests, get_analytics, get_storage_breakdown, log_ai_fallback,
+  increment_ai_usage.
+- Private storage bucket "study-assets" (20 MB per file, MIME allow-list,
+  user-folder policies).
+The script is safe to run again.
+If you ran an older schema before, run the full file again once to add
+profiles.theme_palette and profiles.color_mode. These columns store the
+optional color palettes (Monochrome, Purple, Blue, Orange) and the
+appearance mode (Light, Dark, System).
+
+3.3 Configure Authentication
+- Authentication -> Providers -> Email: enabled.
+- Authentication -> URL Configuration:
+    Site URL: http://localhost:5173 (change to your real URL after deploy)
+    Redirect URLs: add http://localhost:5173/** and https://YOUR_DOMAIN/**
+- For quick local testing you may turn OFF "Confirm email".
+  For production, keep email confirmation ON.
+- Password reset emails use the same Site URL / Redirect URLs.
+
+3.4 Deploy the Edge Functions
+In the project folder:
+     supabase login
+     supabase link --project-ref txhegfgklnjiivcaksyp
+     supabase functions deploy ai-gateway
+     supabase functions deploy delete-account
+Find YOUR_PROJECT_REF in Supabase -> Project Settings -> General.
+If the CLI fails to start on Windows, use the Dashboard method in
+section 0, step 4.
+
+3.5 Set backend secrets (NEVER put these in .env or VITE_* variables)
+     supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_KEY
+Optional model settings (same names as the frontend model list):
+     supabase secrets set AI_PRIMARY_MODEL=gemini-3.5-flash-lite
+     supabase secrets set AI_FALLBACK_MODELS=gemini-2.5-flash-lite,gemini-2.5-flash,gemini-2.0-flash
+     supabase secrets set AI_DAILY_LIMIT=60
+Change VITE_AI_PRIMARY_MODEL / VITE_AI_FALLBACK_MODELS in .env if you use
+different model names, so Settings shows the same list.
+Verify secrets:
+     supabase secrets list
+
+---------------------------------------------------------------------
+4. CONNECT THE FRONTEND
+---------------------------------------------------------------------
+1) Copy .env.example to .env
+2) Fill in from Supabase -> Project Settings -> API:
+     VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+     VITE_SUPABASE_ANON_KEY=YOUR_ANON_PUBLIC_KEY
+3) Keep VITE_DEMO_MODE=false.
+4) Run:
+     npm run dev
+5) Open http://localhost:5173, click "Create account", and finish onboarding.
+
+Check:
+- Dashboard loads with your name.
+- Settings -> AI status shows the Edge Function status and daily usage.
+- Files -> upload a PDF, choose a page range, extract text.
+- Notes -> write / record voice / upload image -> OCR or transcription.
+- Quizzes -> generate a quiz, submit it, see XP and Mistake Bank updates.
+- Settings -> Storage Saver -> free space without losing transcripts.
+
+IMPORTANT: Run supabase/schema.sql BEFORE using AI, because the gateway
+calls increment_ai_usage() and stores cache rows.
+
+---------------------------------------------------------------------
+5. BUILD + DEPLOY
+---------------------------------------------------------------------
+Local production test:
+     npm run build
+     npm run preview
+
+Vercel:
+- Import the repository. Framework preset: Vite.
+- Build command: npm run build | Output directory: dist
+- Add environment variables VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
+- vercel.json already adds SPA rewrites and service-worker headers.
+
+Netlify:
+- Build command: npm run build | Publish directory: dist
+- netlify.toml and public/_redirects already add SPA redirects.
+- Add the same two environment variables.
+
+After deploy, add your production URL to Supabase Auth -> URL Configuration
+(Site URL + Redirect URLs). Re-deploy if you change VITE_* variables.
+
+---------------------------------------------------------------------
+6. KEEP SUPABASE AWAKE ON THE FREE TIER
+---------------------------------------------------------------------
+Supabase free projects pause after 7 days without activity.
+A GitHub Actions workflow is included: .github/workflows/keep-alive.yml
+It calls your REST API every 3 days.
+1) Push the project to GitHub.
+2) Repository -> Settings -> Secrets and variables -> Actions.
+3) Add secrets:
+     SUPABASE_URL      = https://YOUR_PROJECT_REF.supabase.co
+     SUPABASE_ANON_KEY = YOUR_ANON_PUBLIC_KEY
+4) Actions tab -> "Keep Supabase awake" -> Run workflow (manual test).
+The workflow fails with a clear message if a secret is missing.
+
+---------------------------------------------------------------------
+7. SECURITY CHECKLIST
+---------------------------------------------------------------------
+- GEMINI_API_KEY is only a Supabase function secret. Never add it to .env
+  or any VITE_* variable. VITE_* values are public in the browser.
+- RLS is enabled on every table. Clients can only update preference columns
+  on profiles; XP, level, streak, freeze tokens and storage bytes change
+  only through security-definer RPCs/triggers.
+- The "study-assets" bucket is private. Files live under <user_id>/... and
+  are opened with short-lived signed URLs.
+- delete-account removes storage objects and the auth user. All rows
+  cascade automatically.
+- Expired JWT / 429 / offline / file too large / storage cap / invalid quiz
+  JSON errors map to bilingual toasts with actions (Retry, Open Storage Saver).
+
+---------------------------------------------------------------------
+8. TROUBLESHOOTING
+---------------------------------------------------------------------
+"Server is not fully configured" / AI status fails
+  -> Run supabase/schema.sql, deploy ai-gateway, and set GEMINI_API_KEY.
+"unauthorized" or immediate sign-out
+  -> Session expired. Sign in again. Check Supabase Auth Site URL.
+AI returns "invalid_quiz" twice
+  -> Try fewer questions or a clearer note/file source. The gateway already
+     repairs invalid JSON once and falls back across models.
+OCR / transcription does nothing in demo
+  -> Expected. Use the connected Supabase project. Demo AI is offline.
+"Bucket not found" or upload permission errors
+  -> Re-run the storage section of supabase/schema.sql (bucket + policies).
+Storage cap reached
+  -> Settings -> Storage Saver -> "Free audio" or "Free PDFs/DOCX". This
+     deletes raw files but keeps transcripts and extracted text.
+Password reset / email link goes to localhost in production
+  -> Update Supabase Auth Site URL and Redirect URLs to your real domain.
+
+---------------------------------------------------------------------
+9. FILE MAP
+---------------------------------------------------------------------
+src/                         React app (pages, components, store, services)
+src/styles/themes.css        Optional color palettes + toast chart tokens
+src/lib/notify.js            Palette-aware react-toastify helper (all toasts)
+src/services/remoteApi.js    Supabase adapter (tables + RPCs + storage)
+src/services/ai.js           Calls the ai-gateway Edge Function with the JWT
+src/services/demoAi.js       Local demo AI (no network)
+supabase/schema.sql          Tables, RLS, triggers, RPCs, storage bucket
+supabase/functions/ai-gateway/index.ts      Secure Gemini gateway
+supabase/functions/delete-account/index.ts  Account + storage deletion
+.github/workflows/keep-alive.yml            Free-tier keep-alive cron
+vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
+
+=====================================================================
+الحالة الحالية والمتبقي (19 ديسمبر 2026)
+=====================================================================
+بيانات هذا المشروع:
+  معرّف مشروع Supabase : txhegfgklnjiivcaksyp
+  رابط المشروع         : https://txhegfgklnjiivcaksyp.supabase.co
+  المستودع على GitHub  : https://github.com/alaahamod5th-tech/studend-sub
+  مفتاح المتصفح        : VITE_SUPABASE_ANON_KEY في ملف .env (المفتاح العام).
+
+تنبيه أمني عن المفتاح السري (sb_secret_...):
+  غير موجود في هذا الملف ولا في المستودع. أرسلته في رسالة، فاعتبره مكشوفًا.
+  من Supabase -> Project Settings -> API keys -> Secret keys اعمل تدوير
+  (Rotate) للمفتاح، واحفظ الجديد على جهازك فقط. لا تضع المفتاح السري في
+  .env ولا في أي متغير VITE_* ولا في GitHub. التطبيق لا يحتاجه، فمفتاح
+  GEMINI_API_KEY يبقى سرًّا داخل Supabase فقط.
+
+تم إنجازه:
+  [x] كود الواجهة وقاعدة البيانات والدوال مكتوب.
+  [x] ملف .env موجود على جهازك فيه رابط المشروع ومفتاح المتصفح.
+  [x] ملف .env مستثنى في .gitignore، فلا تُرفع المفاتيح إلى GitHub.
+  [ ] الرفع إلى GitHub: لم يتم بعد. أول Commit جاهز على جهازك، لكن حساب
+      GitHub المحفوظ (Eng-Alaa-Hamod) لا يملك صلاحية الكتابة في
+      alaahamod5th-tech/studend-sub، ورد GitHub:
+      "Permission to alaahamod5th-tech/studend-sub.git denied".
+      الحل: سجّل الدخول بحساب المالك، أو استخدم رمزًا (Token) بصلاحية
+      repo، ثم نفّذ:
+          git push -u origin main
+
+المتبقي بالترتيب:
+  0) رفع الـ Commit إلى GitHub (انظر الملاحظة أعلاه).
+  1) تدوير المفتاح السري كما هو مكتوب أعلاه.
+  2) تشغيل الملف supabase/schema.sql من SQL Editor في Supabase.
+     لا يعمل شيء قبله: الجداول والسياسات والدوال وحاوية الملفات تأتي منه.
+  3) تفعيل Email في Authentication -> Providers، وضبط Site URL و Redirect
+     URLs في Authentication -> URL Configuration.
+  4) نشر الدالتين ai-gateway و delete-account.
+     حزمة Supabase عبر npm لا تعمل على هذا الجهاز (خطأ: "No matching
+     Supabase CLI binary package found"). استخدم أحد البديلين:
+       أ) من لوحة Supabase: Edge Functions -> Deploy new function، والصق
+          محتوى supabase/functions/ai-gateway/index.ts ثم كرّر مع
+          delete-account.
+       ب) أو ثبّت الأدوات عبر Scoop: scoop install supabase
+          ثم نفّذ أوامر القسم 3.4 أعلاه.
+  5) ضبط المفتاح السري للخادم:
+       supabase secrets set GEMINI_API_KEY=مفتاح_جيميني
+     أو من لوحة Supabase: Edge Functions -> Secrets.
+  6) تشغيل npm run dev، وإنشاء حساب، وإكمال الإعداد الأولي.
+  7) اختياري: النشر على Vercel أو Netlify، ثم إضافة رابط الإنتاج إلى
+     إعدادات الروابط في Supabase.
+  8) اختياري: إضافة SUPABASE_URL و SUPABASE_ANON_KEY في GitHub ->
+     Settings -> Secrets and variables -> Actions لمهمة الإبقاء على النشاط.
+
+نصيحة: بعد كل خطوة اخرج من الحساب وادخل من جديد، ثم افتح
+Settings -> AI status لمعرفة إن كان الخادم يستجيب.
+
+=====================================================================
+الدليل السريع بالعربية
+=====================================================================
+1) التشغيل التجريبي بدون خادم:
+     npm install
+     npm run dev
+   افتح http://localhost:5173 ثم اضغط "تجربة العرض التوضيحي".
+   البيانات محلية في المتصفح فقط، وخدمات الصوت و OCR تحتاج Supabase.
+
+2) إنشاء الخادم:
+   - أنشئ مشروعًا مجانيًا في https://supabase.com
+   - من SQL Editor افتح الملف supabase/schema.sql وشغّل كامل محتواه.
+     ينشئ الجداول والسياسات الصارمة (RLS) والدوال وحاوية الملفات الخاصة.
+     إن شغّلت نسخة أقدم من الملف سابقًا، أعد تشغيله مرة واحدة لإضافة
+     العمودين theme_palette و color_mode إلى جدول profiles. يحفظان
+     لوحة الألوان (أبيض وأسود، بنفسجي، أزرق، برتقالي) ووضع المظهر
+     (فاتح، داكن، النظام).
+   - من Authentication -> Providers فعّل Email.
+   - من Authentication -> URL Configuration أضف عنوان الموقع:
+       http://localhost:5173  (وعنوان الإنتاج بعد النشر)
+   - انشر الدوال:
+       supabase login
+       supabase link --project-ref txhegfgklnjiivcaksyp
+       supabase functions deploy ai-gateway
+       supabase functions deploy delete-account
+   - أضف المفاتيح السرية:
+       supabase secrets set GEMINI_API_KEY=مفتاح_جيميني
+   تنبيه: لا تضع مفتاح Gemini في ملف .env ولا في أي متغير VITE_*.
+
+3) ربط الواجهة:
+   - انسخ .env.example إلى .env وضع:
+       VITE_SUPABASE_URL
+       VITE_SUPABASE_ANON_KEY
+   - شغّل npm run dev ثم أنشئ حسابًا وأكمل الإعداد الأولي.
+
+4) النشر:
+   - npm run build
+   - ارفع المشروع إلى Vercel أو Netlify مع متغيري VITE_SUPABASE_URL
+     و VITE_SUPABASE_ANON_KEY. ملفات الإعداد جاهزة في المشروع.
+   - أضف رابط الإنتاج في إعدادات الروابط في Supabase.
+
+5) إبقاء المشروع المجاني نشطًا:
+   - ارفع المشروع إلى GitHub.
+   - أضف في إعدادات المستودع -> Secrets -> Actions:
+       SUPABASE_URL و SUPABASE_ANON_KEY
+   - ملف .github/workflows/keep-alive.yml يرسل طلبًا كل 3 أيام تلقائيًا.
+
+6) أخطاء شائعة:
+   - "AI status" لا يعمل: شغّل schema.sql وانشر ai-gateway واضبط المفتاح.
+   - فشل رفع الملفات: أعد تشغيل جزء التخزين من schema.sql.
+   - "Storage cap": استخدم Storage Saver من الإعدادات لحذف الملفات الخام
+     مع الاحتفاظ بالنصوص المستخرجة.
+   - رابط إعادة التعيين يفتح localhost: حدّث Site URL و Redirect URLs.
+
+للمزيد من التفاصيل راجع الأقسام الإنجليزية أعلاه.
+=====================================================================
