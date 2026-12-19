@@ -22,6 +22,13 @@ Security note about the secret key (sb_secret_...):
   GitHub, or the frontend. This app does not need it: the server uses
   GEMINI_API_KEY as a Supabase secret only.
 
+CHECKED AGAINST THE LIVE PROJECT (19 Dec 2026)
+  Auth endpoint answers with HTTP 200. The project is running.
+  GET /rest/v1/profiles -> HTTP 404 "Could not find the table
+  'public.profiles'". The schema is NOT loaded yet (step 2 below).
+  POST /functions/v1/ai-gateway -> HTTP 404. The function is NOT deployed
+  yet (step 4 below).
+
 DONE
   [x] Frontend code, database schema, and Edge Functions are written.
   [x] .env file created locally with the project URL and browser key.
@@ -270,6 +277,13 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
   (Rotate) للمفتاح، واحفظ الجديد على جهازك فقط. لا تضع المفتاح السري في
   .env ولا في أي متغير VITE_* ولا في GitHub. التطبيق لا يحتاجه، فمفتاح
   GEMINI_API_KEY يبقى سرًّا داخل Supabase فقط.
+
+تم التحقق من المشروع المباشر (19 ديسمبر 2026):
+  خادم الحسابات يعمل ويرد HTTP 200.
+  طلب /rest/v1/profiles يرد HTTP 404 برسالة "Could not find the table
+  'public.profiles'"، أي أن ملف schema.sql لم يُشغّل بعد (الخطوة 2).
+  طلب /functions/v1/ai-gateway يرد HTTP 404، أي أن الدالة لم تُنشر بعد
+  (الخطوة 4).
 
 تم إنجازه:
   [x] كود الواجهة وقاعدة البيانات والدوال مكتوب.
