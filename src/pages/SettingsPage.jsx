@@ -343,10 +343,20 @@ export default function SettingsPage() {
               <div className="mt-4">
                 <div className="mb-1.5 flex items-center justify-between text-xs">
                   <span className="font-medium text-muted-foreground">{t('settings.dailyRequests')}</span>
-                  <span className="font-bold tabular-nums">{t('settings.dailyRequestsValue', { used: formatNumber(requestsUsed, lang), limit: formatNumber(requestsLimit, lang) })}</span>
+                  {requestsLimit > 0 ? (
+                    <span className="font-bold tabular-nums">{t('settings.dailyRequestsValue', { used: formatNumber(requestsUsed, lang), limit: formatNumber(requestsLimit, lang) })}</span>
+                  ) : (
+                    <span className="font-bold tabular-nums">{t('settings.dailyRequestsUnlimited', { used: formatNumber(requestsUsed, lang) })}</span>
+                  )}
                 </div>
-                <Progress value={requestsLimit ? (requestsUsed / requestsLimit) * 100 : 0} className="h-1.5" />
-                <p className="mt-1.5 text-[11px] text-muted-foreground">{t('settings.dailyLimitHint')}</p>
+                {requestsLimit > 0 ? (
+                  <>
+                    <Progress value={(requestsUsed / requestsLimit) * 100} className="h-1.5" />
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">{t('settings.dailyLimitHint')}</p>
+                  </>
+                ) : (
+                  <p className="mt-1.5 text-[11px] text-muted-foreground">{t('settings.noDailyLimitHint')}</p>
+                )}
               </div>
             </div>
 

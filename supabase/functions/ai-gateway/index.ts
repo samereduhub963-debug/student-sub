@@ -2,12 +2,13 @@
 // MonoStudy AI — ai-gateway Edge Function
 // Deploy: supabase functions deploy ai-gateway
 // Secrets: supabase secrets set GEMINI_API_KEY=...
-// Optional secrets: AI_PRIMARY_MODEL, AI_FALLBACK_MODELS, AI_DAILY_LIMIT
+// Optional secrets: AI_PRIMARY_MODEL, AI_FALLBACK_MODELS, AI_DAILY_LIMIT (0 or unset = no daily limit)
 //
 // Security model:
 //  - GEMINI_API_KEY exists only here (never in VITE_* variables).
 //  - Every request needs a valid Supabase user JWT (verified with the admin API).
-//  - Daily usage is counted atomically through increment_ai_usage().
+  //  - Daily usage is counted atomically through increment_ai_usage(). The daily
+  //    limit is off by default (AI_DAILY_LIMIT=0); set it to a number to enable it.
 //  - Identical requests are served from ai_cache (hash -> jsonb, TTL per action).
 //  - Model calls use a fallback chain on 429 / 404 / 5xx / timeout.
 //  - JSON tasks get one repair attempt, then a stable error code.
@@ -36,7 +37,11 @@ const FALLBACK_MODELS = (Deno.env.get('AI_FALLBACK_MODELS') || 'gemini-3.8-flash
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-const DAILY_LIMIT = Math.max(5, Math.min(1000, Number(Deno.env.get('AI_DAILY_LIMIT') || 60) || 60));
+// 0 = no daily limit. Set AI_DAILY_LIMIT to a positive number to enable one.
+const RAW_DAILY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') || 0) || 0;
+const DAILY_LIMIT = RAW_DAILY_LIMIT > 0 ? Math.max(5, Math.min(100000, RAW_DAILY_LIMIT)) : 0;
+// Passed to increment_ai_usage() when the limit is off, so the counter still increases but never blocks.
+const UNLIMITED_COUNTER_LIMIT = 2147483647;
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
 const MODEL_TIMEOUT_MS = 45_000;
 
@@ -288,17 +293,22 @@ async function callChain(
 // ---------------------------------------------------------------------
 
 async function consumeUsage(admin: Any, userId: string): Promise<{ allowed: boolean; used: number; limit: number }> {
-  const { data, error } = await admin.rpc('increment_ai_usage', { p_user: userId, p_limit: DAILY_LIMIT });
+  const { data, error } = await admin.rpc('increment_ai_usage', {
+    p_user: userId,
+    p_limit: DAILY_LIMIT || UNLIMITED_COUNTER_LIMIT,
+  });
   if (error) {
     throw new GatewayError('ai_unavailable', 'AI usage tracking is not ready. Run supabase/schema.sql in your project.', 503);
   }
   const row = data || {};
+  if (!DAILY_LIMIT) return { allowed: true, used: Number(row.used) || 0, limit: 0 };
   return { allowed: row.allowed !== false, used: Number(row.used) || 0, limit: Number(row.limit) || DAILY_LIMIT };
 }
 
 async function currentRemaining(admin: Any, userId: string): Promise<number> {
   const day = new Date().toISOString().slice(0, 10);
   const { data } = await admin.from('usage_counters').select('ai_requests').eq('user_id', userId).eq('day', day).maybeSingle();
+  if (!DAILY_LIMIT) return 0;
   const used = Number(data?.ai_requests) || 0;
   return Math.max(0, DAILY_LIMIT - used);
 }

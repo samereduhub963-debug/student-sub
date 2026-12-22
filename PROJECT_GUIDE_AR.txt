@@ -81,7 +81,7 @@ MonoStudy AI منصة دراسة ثنائية اللغة (إنجليزي LTR / �
 - أقصى حجم ملف: MAX_FILE_MB = 20 ميغابايت.
 - أقصى حجم صورة قبل الضغط: MAX_IMAGE_MB = 15 ميغابايت.
 - الحد المرن للتخزين: VITE_STORAGE_SOFT_CAP_MB (افتراضي 200 ميغابايت).
-- حد طلبات الذكاء اليومي: VITE_AI_DAILY_LIMIT (افتراضي 60 طلبًا).
+- حد طلبات الذكاء اليومي: VITE_AI_DAILY_LIMIT (افتراضي 0 = بلا حد).
 - نصيحة: اختر "نص فقط" للملفات والصور التي لا تحتاج الرجوع إلى أصلها،
   واستخدم "موفّر التخزين" في الإعدادات لتنظيف الصوتيات والملفات الخام التي
   لها نصوص محفوظة.
@@ -165,14 +165,15 @@ MonoStudy AI منصة دراسة ثنائية اللغة (إنجليزي LTR / �
   VITE_DEMO_MODE=false
   # اختيارية:
   VITE_STORAGE_SOFT_CAP_MB=200
-  VITE_AI_DAILY_LIMIT=60
+  VITE_AI_DAILY_LIMIT=0
   VITE_AI_PRIMARY_MODEL=gemini-3.5-flash-lite
   VITE_AI_FALLBACK_MODELS=gemini-2.5-flash-lite,gemini-2.5-flash,gemini-2.0-flash
 
 أسرار Supabase (لا توضع أبدًا في VITE_* ولا في المستودع):
   supabase secrets set GEMINI_API_KEY=...
   # اختيارية:
-  supabase secrets set AI_PRIMARY_MODEL=... AI_FALLBACK_MODELS=... AI_DAILY_LIMIT=60
+  supabase secrets set AI_PRIMARY_MODEL=... AI_FALLBACK_MODELS=... AI_DAILY_LIMIT=0
+  (0 = بلا حد يومي. ضع رقمًا مثل 60 لتشغيل الحد.)
 
 ملاحظة: التحديث الأخير (سؤال الرفع + المساعد الذكي) لا يضيف جداول أو أعمدة
 جديدة. إذا كانت قاعدة البيانات لديك مهيأة من نسخة سابقة، يكفي نشر دالة
@@ -239,8 +240,10 @@ Authentication -> URL Configuration -> Site URL + Redirect URLs.
 ---------------------------------------------------------------------
 - "خدمة الذكاء الاصطناعي غير متاحة": تأكد من نشر ai-gateway ومن ضبط
   GEMINI_API_KEY في أسرار Supabase، ثم أعد نشر الدالة.
-- "تم الوصول إلى حد طلبات الذكاء اليومي": غيّر AI_DAILY_LIMIT أو انتظر
-  اليوم التالي. الحد الافتراضي 60 طلبًا لكل مستخدم.
+- "تم الوصول إلى حد طلبات الذكاء اليومي": الحد مغلق افتراضيًا (0). إذا ظهر
+  هذا الخطأ فمعناه أن AI_DAILY_LIMIT مضبوط على رقم؛ اضبطه على 0 أو ارفعه.
+- خطأ 429 في الذكاء مع أن الحد مغلق: هذا حد Google المجاني نفسه، لا التطبيق.
+  انتظر دقيقة أو غيّر النموذج في AI_FALLBACK_MODELS.
 - فشل قراءة HEIC/HEIF: المتصفح لا يملك فك ترميز هذه الصيغة. صدّر الصورة
   JPG أو PNG ثم أعد المحاولة.
 - رفع الصورة كبير جدًا: الحد 15 ميغابايت قبل الضغط؛ اختر صورة أصغر.

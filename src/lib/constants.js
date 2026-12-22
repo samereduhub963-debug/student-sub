@@ -2,7 +2,8 @@ export const APP_VERSION = '1.0.0';
 
 export const STORAGE_SOFT_CAP_BYTES =
   Number(import.meta.env.VITE_STORAGE_SOFT_CAP_MB || 200) * 1024 * 1024;
-export const AI_DAILY_LIMIT = Number(import.meta.env.VITE_AI_DAILY_LIMIT || 60);
+// 0 = no daily limit. Set VITE_AI_DAILY_LIMIT to a positive number to show/enable a limit.
+export const AI_DAILY_LIMIT = Number(import.meta.env.VITE_AI_DAILY_LIMIT || 0);
 
 export const AI_PRIMARY_MODEL = import.meta.env.VITE_AI_PRIMARY_MODEL || 'gemini-3.5-flash-lite';
 export const AI_FALLBACK_MODELS = (

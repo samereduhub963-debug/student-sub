@@ -39,7 +39,9 @@ CHECKED AGAINST THE LIVE PROJECT (22 Dec 2026)
   real answer, modelUsed = gemini-3.5-flash-lite, and the daily counter
   went down by one. Secrets: AI_PRIMARY_MODEL=gemini-3.5-flash-lite,
   AI_FALLBACK_MODELS=gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash,
-  AI_DAILY_LIMIT=60.
+  AI_DAILY_LIMIT=0.
+  Daily AI limit: OFF. AI_DAILY_LIMIT=0 means no limit per user. The app
+  still counts requests, and Settings shows them with no limit.
 
 DONE
   [x] Frontend code, database schema, and Edge Functions are written.
@@ -148,7 +150,8 @@ Optional model settings (same names as the frontend model list):
      supabase secrets set AI_FALLBACK_MODELS=gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash
      (Google retired gemini-2.5-flash-lite for new keys. The names above are
      the ones the live project uses.)
-     supabase secrets set AI_DAILY_LIMIT=60
+     supabase secrets set AI_DAILY_LIMIT=0
+     (0 means no daily limit. Use a number such as 60 to turn the limit on.)
 Change VITE_AI_PRIMARY_MODEL / VITE_AI_FALLBACK_MODELS in .env if you use
 different model names, so Settings shows the same list.
 Verify secrets:
@@ -292,7 +295,9 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
   من Gemini، وكان modelUsed هو gemini-3.5-flash-lite، ونقص العداد اليومي
   واحدًا. الأسرار المضبوطة: AI_PRIMARY_MODEL=gemini-3.5-flash-lite،
   AI_FALLBACK_MODELS=gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash،
-  AI_DAILY_LIMIT=60.
+  AI_DAILY_LIMIT=0.
+  الحد اليومي للذكاء: مغلق. القيمة 0 تعني بلا حد لكل مستخدم. التطبيق ما زال
+  يعدّ الطلبات، والإعدادات تعرضها بلا حد.
 
 تم إنجازه:
   [x] كود الواجهة وقاعدة البيانات والدوال مكتوب.
