@@ -195,10 +195,16 @@ ai-gateway المحدّثة. وإذا كانت نسخة قديمة جدًا، أ
 نشر دالة الذكاء الاصطناعي بعد أي تعديل على ai-gateway:
   supabase functions deploy ai-gateway
 
-النشر على Vercel:
+النشر على Vercel (منشور بالفعل):
+- رابط الموقع: https://student-sub-kappa.vercel.app
+- مشروع Vercel: student-sub | الفريق: student-sup
 - Framework preset: Vite | Build command: npm run build | Output: dist
-- أضف VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY فقط.
+- متغيرات VITE_* الستة محفوظة في مشروع Vercel، ومنها
+  VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY.
 - vercel.json يضيف إعادة توجيه SPA وترويسات عامل الخدمة.
+- إعادة النشر بعد أي تعديل: npx vercel deploy --prod --yes
+- تغيير أي متغير VITE_* يحتاج نشرًا جديدًا، لأن Vite يدمج القيم في
+  الملفات المبنية.
 
 النشر على Netlify:
 - Build command: npm run build | Publish directory: dist

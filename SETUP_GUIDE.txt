@@ -42,6 +42,13 @@ CHECKED AGAINST THE LIVE PROJECT (22 Dec 2026)
   AI_DAILY_LIMIT=0.
   Daily AI limit: OFF. AI_DAILY_LIMIT=0 means no limit per user. The app
   still counts requests, and Settings shows them with no limit.
+  Hosting: the site is live on Vercel at
+  https://student-sub-kappa.vercel.app (project student-sub, team
+  student-sup). The home page and the deep route /settings both answer
+  HTTP 200, and the built bundle holds
+  https://ybsflruwqdrhowmzohac.supabase.co with no /rest/v1 suffix.
+  Login and AI on the live site are NOT tested yet: signup email is rate
+  limited right now (429 over_email_send_rate_limit).
 
 DONE
   [x] Frontend code, database schema, and Edge Functions are written.
@@ -54,13 +61,17 @@ DONE
   [x] Auth: Email provider on, Site URL and redirect URLs set.
   [x] GEMINI_API_KEY works, and the whole AI path was tested with a real
       user.
+  [x] Frontend deployed to Vercel: https://student-sub-kappa.vercel.app
+      All six VITE_* variables are stored in the Vercel project.
 
 LEFT (do these in order)
   1) Run npm run dev, create an account, and finish onboarding. Then open
      Settings -> AI status. It must show the gateway as ready.
   2) Run one AI action in the app, for example generate a quiz from a note.
-  3) Optional: deploy to Vercel or Netlify, then add the live URL to
-     Supabase Auth URL Configuration (Site URL + Redirect URLs).
+  3) Open Supabase -> Authentication -> URL Configuration and add the live
+     URL: Site URL https://student-sub-kappa.vercel.app, redirect list
+     https://student-sub-kappa.vercel.app/** and http://localhost:5173/**.
+     Until you do this, confirmation and reset links point to localhost.
   4) Optional: add SUPABASE_URL and SUPABASE_ANON_KEY in GitHub ->
      Settings -> Secrets and variables -> Actions, for keep-alive.
   5) Security: revoke the tokens that were pasted in chat (GitHub personal
@@ -187,11 +198,22 @@ Local production test:
      npm run build
      npm run preview
 
-Vercel:
-- Import the repository. Framework preset: Vite.
+Vercel (already done for this copy):
+- Live site: https://student-sub-kappa.vercel.app
+- Project: student-sub, team student-sup. Framework preset: Vite.
 - Build command: npm run build | Output directory: dist
-- Add environment variables VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
+- Environment variables stored in the project (all six):
+  VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_APP_NAME,
+  VITE_STORAGE_SOFT_CAP_MB, VITE_AI_DAILY_LIMIT, VITE_DEMO_MODE.
 - vercel.json already adds SPA rewrites and service-worker headers.
+- To publish again after a code change:
+     npx vercel deploy --prod --yes
+  (with VERCEL_TOKEN set in your shell, or after `npx vercel login`).
+- A change to a VITE_* variable needs a new deploy, because Vite bakes
+  these values into the built files.
+Note: the Supabase Management API answered "451 Access from your region is
+restricted" from this network, so set the Auth URLs by hand in the
+dashboard.
 
 Netlify:
 - Build command: npm run build | Publish directory: dist
@@ -298,6 +320,13 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
   AI_DAILY_LIMIT=0.
   الحد اليومي للذكاء: مغلق. القيمة 0 تعني بلا حد لكل مستخدم. التطبيق ما زال
   يعدّ الطلبات، والإعدادات تعرضها بلا حد.
+  الاستضافة: الموقع منشور على Vercel على الرابط
+  https://student-sub-kappa.vercel.app (المشروع student-sub، والفريق
+  student-sup). الصفحة الرئيسية والمسار الداخلي /settings يردان HTTP 200،
+  والملف المبني يحتوي https://ybsflruwqdrhowmzohac.supabase.co بلا لاحقة
+  /rest/v1.
+  الدخول والذكاء على الموقع المنشور غير مُختبرين بعد: إرسال بريد التسجيل
+  محدود الآن (429 over_email_send_rate_limit).
 
 تم إنجازه:
   [x] كود الواجهة وقاعدة البيانات والدوال مكتوب.
@@ -310,13 +339,18 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
   [x] الحسابات: Email مفعّل، و Site URL و Redirect URLs مضبوطة.
   [x] مفتاح GEMINI_API_KEY يعمل، وجُرّب مسار الذكاء الاصطناعي بمستخدم
       حقيقي.
+  [x] نشر الواجهة على Vercel: https://student-sub-kappa.vercel.app
+      ومتغيرات VITE_* الستة محفوظة داخل مشروع Vercel.
 
 المتبقي بالترتيب:
   1) شغّل npm run dev، وأنشئ حسابًا، وأكمل الإعداد الأولي. ثم افتح
      Settings -> AI status ويجب أن يظهر أن البوابة جاهزة.
   2) جرّب عملية ذكاء اصطناعي واحدة داخل التطبيق، مثل توليد اختبار من ملاحظة.
-  3) اختياري: النشر على Vercel أو Netlify، ثم أضف رابط الإنتاج إلى
-     Authentication -> URL Configuration في Supabase.
+  3) افتح Supabase -> Authentication -> URL Configuration وأضف رابط
+     الإنتاج: Site URL هو https://student-sub-kappa.vercel.app، وقائمة
+     Redirect فيها https://student-sub-kappa.vercel.app/** و
+     http://localhost:5173/**. قبل ذلك ستشير روابط التأكيد والاستعادة إلى
+     localhost.
   4) اختياري: أضف SUPABASE_URL و SUPABASE_ANON_KEY في GitHub ->
      Settings -> Secrets and variables -> Actions لمهمة الإبقاء على النشاط.
   5) الأمان: ألغِ الرموز التي أُرسلت في المحادثة (رموز GitHub الشخصية ورمز
@@ -363,8 +397,10 @@ Settings -> AI status لمعرفة إن كان الخادم يستجيب.
 
 4) النشر:
    - npm run build
-   - ارفع المشروع إلى Vercel أو Netlify مع متغيري VITE_SUPABASE_URL
-     و VITE_SUPABASE_ANON_KEY. ملفات الإعداد جاهزة في المشروع.
+   - الموقع منشور بالفعل على Vercel: https://student-sub-kappa.vercel.app
+     ونشر أي تعديل جديد: npx vercel deploy --prod --yes
+   - متغيرات VITE_* محفوظة في مشروع Vercel، وملفات الإعداد جاهزة في
+     المشروع. تغيير أي متغير يتطلب نشرًا جديدًا.
    - أضف رابط الإنتاج في إعدادات الروابط في Supabase.
 
 5) إبقاء المشروع المجاني نشطًا:
