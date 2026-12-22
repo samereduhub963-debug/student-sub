@@ -35,9 +35,11 @@ CHECKED AGAINST THE LIVE PROJECT (22 Dec 2026)
   check the user token.
   Auth URLs: Site URL http://localhost:5173, redirect list
   http://localhost:5173/** and http://localhost:4173/**. Email is on.
-  Gemini: the secret GEMINI_API_KEY is set, but Google rejects that key
-  with 401 "The bound service account is deleted or disabled." AI features
-  stay off until you set a working key.
+  Gemini: GEMINI_API_KEY now works. A test call to ai-gateway returned a
+  real answer, modelUsed = gemini-3.5-flash-lite, and the daily counter
+  went down by one. Secrets: AI_PRIMARY_MODEL=gemini-3.5-flash-lite,
+  AI_FALLBACK_MODELS=gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash,
+  AI_DAILY_LIMIT=60.
 
 DONE
   [x] Frontend code, database schema, and Edge Functions are written.
@@ -48,20 +50,18 @@ DONE
   [x] supabase/schema.sql ran on project ybsflruwqdrhowmzohac.
   [x] Edge Functions ai-gateway and delete-account deployed and ACTIVE.
   [x] Auth: Email provider on, Site URL and redirect URLs set.
-  [ ] A working GEMINI_API_KEY. The current one is rejected by Google.
+  [x] GEMINI_API_KEY works, and the whole AI path was tested with a real
+      user.
 
 LEFT (do these in order)
-  1) Make a new key at https://aistudio.google.com/apikey and set it:
-       supabase secrets set GEMINI_API_KEY=YOUR_NEW_KEY
-     Or use Dashboard -> Edge Functions -> Secrets. No redeploy is needed.
-  2) Run npm run dev, create an account, and finish onboarding. Then open
+  1) Run npm run dev, create an account, and finish onboarding. Then open
      Settings -> AI status. It must show the gateway as ready.
-  3) Run one AI action, for example generate a quiz from a note.
-  4) Optional: deploy to Vercel or Netlify, then add the live URL to
+  2) Run one AI action in the app, for example generate a quiz from a note.
+  3) Optional: deploy to Vercel or Netlify, then add the live URL to
      Supabase Auth URL Configuration (Site URL + Redirect URLs).
-  5) Optional: add SUPABASE_URL and SUPABASE_ANON_KEY in GitHub ->
+  4) Optional: add SUPABASE_URL and SUPABASE_ANON_KEY in GitHub ->
      Settings -> Secrets and variables -> Actions, for keep-alive.
-  6) Security: revoke the tokens that were pasted in chat (GitHub personal
+  5) Security: revoke the tokens that were pasted in chat (GitHub personal
      access tokens and the sbp_ Supabase access token), and delete or
      rotate the old project txhegfgklnjiivcaksyp.
 
@@ -145,7 +145,9 @@ section 0, step 4.
      supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_KEY
 Optional model settings (same names as the frontend model list):
      supabase secrets set AI_PRIMARY_MODEL=gemini-3.5-flash-lite
-     supabase secrets set AI_FALLBACK_MODELS=gemini-2.5-flash-lite,gemini-2.5-flash,gemini-2.0-flash
+     supabase secrets set AI_FALLBACK_MODELS=gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash
+     (Google retired gemini-2.5-flash-lite for new keys. The names above are
+     the ones the live project uses.)
      supabase secrets set AI_DAILY_LIMIT=60
 Change VITE_AI_PRIMARY_MODEL / VITE_AI_FALLBACK_MODELS in .env if you use
 different model names, so Settings shows the same list.
@@ -286,9 +288,11 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
   تتحقق من رمز المستخدم.
   روابط الحسابات: Site URL هو http://localhost:5173، وقائمة Redirect فيها
   http://localhost:5173/** و http://localhost:4173/**. والبريد مفعّل.
-  جيميني: السر GEMINI_API_KEY موجود، لكن Google ترفض المفتاح بردّ 401
-  "The bound service account is deleted or disabled." لذلك ميزات الذكاء
-  الاصطناعي متوقفة حتى تضع مفتاحًا صالحًا.
+  جيميني: المفتاح GEMINI_API_KEY يعمل الآن. اختبار حقيقي للدالة أعاد ردًّا
+  من Gemini، وكان modelUsed هو gemini-3.5-flash-lite، ونقص العداد اليومي
+  واحدًا. الأسرار المضبوطة: AI_PRIMARY_MODEL=gemini-3.5-flash-lite،
+  AI_FALLBACK_MODELS=gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash،
+  AI_DAILY_LIMIT=60.
 
 تم إنجازه:
   [x] كود الواجهة وقاعدة البيانات والدوال مكتوب.
@@ -299,20 +303,18 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
   [x] تشغيل supabase/schema.sql على المشروع ybsflruwqdrhowmzohac.
   [x] نشر الدالتين ai-gateway و delete-account، وحالتهما ACTIVE.
   [x] الحسابات: Email مفعّل، و Site URL و Redirect URLs مضبوطة.
-  [ ] مفتاح GEMINI_API_KEY صالح. المفتاح الحالي ترفضه Google.
+  [x] مفتاح GEMINI_API_KEY يعمل، وجُرّب مسار الذكاء الاصطناعي بمستخدم
+      حقيقي.
 
 المتبقي بالترتيب:
-  1) أنشئ مفتاحًا جديدًا من https://aistudio.google.com/apikey واضبطه:
-       supabase secrets set GEMINI_API_KEY=مفتاحك_الجديد
-     أو من لوحة Supabase: Edge Functions -> Secrets. لا حاجة لإعادة النشر.
-  2) شغّل npm run dev، وأنشئ حسابًا، وأكمل الإعداد الأولي. ثم افتح
+  1) شغّل npm run dev، وأنشئ حسابًا، وأكمل الإعداد الأولي. ثم افتح
      Settings -> AI status ويجب أن يظهر أن البوابة جاهزة.
-  3) جرّب عملية ذكاء اصطناعي واحدة، مثل توليد اختبار من ملاحظة.
-  4) اختياري: النشر على Vercel أو Netlify، ثم أضف رابط الإنتاج إلى
+  2) جرّب عملية ذكاء اصطناعي واحدة داخل التطبيق، مثل توليد اختبار من ملاحظة.
+  3) اختياري: النشر على Vercel أو Netlify، ثم أضف رابط الإنتاج إلى
      Authentication -> URL Configuration في Supabase.
-  5) اختياري: أضف SUPABASE_URL و SUPABASE_ANON_KEY في GitHub ->
+  4) اختياري: أضف SUPABASE_URL و SUPABASE_ANON_KEY في GitHub ->
      Settings -> Secrets and variables -> Actions لمهمة الإبقاء على النشاط.
-  6) الأمان: ألغِ الرموز التي أُرسلت في المحادثة (رموز GitHub الشخصية ورمز
+  5) الأمان: ألغِ الرموز التي أُرسلت في المحادثة (رموز GitHub الشخصية ورمز
      Supabase الذي يبدأ بـ sbp_)، واحذف المشروع القديم
      txhegfgklnjiivcaksyp أو دوّر مفاتيحه.
 

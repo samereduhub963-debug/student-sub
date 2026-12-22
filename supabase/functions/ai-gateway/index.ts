@@ -32,7 +32,7 @@ const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY') || '';
 const GEMINI_BASE = Deno.env.get('GEMINI_API_BASE') || 'https://generativelanguage.googleapis.com/v1beta';
 
 const PRIMARY_MODEL = Deno.env.get('AI_PRIMARY_MODEL') || 'gemini-3.5-flash-lite';
-const FALLBACK_MODELS = (Deno.env.get('AI_FALLBACK_MODELS') || 'gemini-2.5-flash-lite,gemini-2.5-flash,gemini-2.0-flash')
+const FALLBACK_MODELS = (Deno.env.get('AI_FALLBACK_MODELS') || 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
