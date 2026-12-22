@@ -6,7 +6,7 @@ platform. React + Vite frontend. Supabase only backend (Auth, Postgres,
 Storage, Edge Functions). The Gemini API key lives ONLY in Supabase secrets.
 
 ---------------------------------------------------------------------
-0. CURRENT STATUS — WHAT IS DONE AND WHAT IS LEFT (19 Dec 2026)
+0. CURRENT STATUS — WHAT IS DONE AND WHAT IS LEFT (22 Dec 2026)
 ---------------------------------------------------------------------
 Project values for this copy of the app:
   Supabase project ref : ybsflruwqdrhowmzohac
@@ -24,55 +24,48 @@ Security note about the secret key (sb_secret_...):
   GitHub, or the frontend. This app does not need it: the server uses
   GEMINI_API_KEY as a Supabase secret only.
 
-CHECKED AGAINST THE LIVE PROJECT (19 Dec 2026)
-  The new project ybsflruwqdrhowmzohac accepts the browser key: Auth health
-  answers HTTP 200.
-  GET /rest/v1/profiles -> HTTP 404 "Could not find the table
-  'public.profiles'". The schema is NOT loaded yet (step 2 below).
-  POST /functions/v1/ai-gateway -> HTTP 404. The function is NOT deployed
-  yet (step 4 below).
-  GET /storage/v1/bucket/study-assets -> HTTP 400. The bucket is NOT there
-  yet; step 2 creates it.
-  A new project starts with no data, so all of the above is normal.
+CHECKED AGAINST THE LIVE PROJECT (22 Dec 2026)
+  Auth health with the browser key: HTTP 200. The key is accepted.
+  Database schema: loaded. supabase/schema.sql ran with no error, so the
+  tables, the RLS policies, the RPCs and the private bucket study-assets
+  exist.
+  A browser request to a table answers 42501 "permission denied for table
+  profiles". That is correct: only signed-in users can read rows.
+  Edge Functions: ai-gateway and delete-account are both ACTIVE, and both
+  check the user token.
+  Auth URLs: Site URL http://localhost:5173, redirect list
+  http://localhost:5173/** and http://localhost:4173/**. Email is on.
+  Gemini: the secret GEMINI_API_KEY is set, but Google rejects that key
+  with 401 "The bound service account is deleted or disabled." AI features
+  stay off until you set a working key.
 
 DONE
   [x] Frontend code, database schema, and Edge Functions are written.
-  [x] .env file created locally with the project URL and browser key.
-  [x] .env is in .gitignore, so keys are not uploaded to GitHub.
-  [ ] Push to GitHub: NOT done yet. The commits are ready on this machine.
-      Both tokens that were tried answer with 403 "Resource not accessible
-      by personal access token" on write, so GitHub does not allow them to
-      push. Fix: use a Classic token with the repo and workflow scopes, or
-      sign in with GitHub Desktop, then run:
-          git push -u origin main
+  [x] .env holds the project URL and the browser key, and .env is in
+      .gitignore, so no key goes to GitHub.
+  [x] Code pushed to https://github.com/samereduhub963-debug/student-sub
+      (branch main).
+  [x] supabase/schema.sql ran on project ybsflruwqdrhowmzohac.
+  [x] Edge Functions ai-gateway and delete-account deployed and ACTIVE.
+  [x] Auth: Email provider on, Site URL and redirect URLs set.
+  [ ] A working GEMINI_API_KEY. The current one is rejected by Google.
 
 LEFT (do these in order)
-  0) Push the commit to GitHub (see the note above).
-  2) Run supabase/schema.sql in Supabase -> SQL Editor (one click).
-     Nothing works before this: tables, RLS, RPCs, and the storage bucket
-     come from this file.
-  3) Turn on Authentication -> Providers -> Email, and set
-     Authentication -> URL Configuration (Site URL + Redirect URLs).
-  4) Deploy the two Edge Functions (ai-gateway, delete-account).
-     The npm copy of the Supabase CLI does not run on this Windows
-     machine (error: "No matching Supabase CLI binary package found").
-     Use one of these instead:
-       a) Supabase Dashboard -> Edge Functions -> Deploy new function,
-          and paste supabase/functions/ai-gateway/index.ts.
-          Do the same for delete-account.
-       b) Or install the CLI with Scoop:
-            scoop install supabase
-          then run the commands in section 3.4 below.
-  5) Set the backend secret:
-       supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_KEY
-     (or Dashboard -> Edge Functions -> Secrets).
-  6) Run npm run dev, create an account, and finish onboarding.
-  7) Optional: deploy to Vercel or Netlify, then add the live URL to
-     Supabase Auth URL Configuration.
-  8) Optional: add SUPABASE_URL and SUPABASE_ANON_KEY in GitHub ->
+  1) Make a new key at https://aistudio.google.com/apikey and set it:
+       supabase secrets set GEMINI_API_KEY=YOUR_NEW_KEY
+     Or use Dashboard -> Edge Functions -> Secrets. No redeploy is needed.
+  2) Run npm run dev, create an account, and finish onboarding. Then open
+     Settings -> AI status. It must show the gateway as ready.
+  3) Run one AI action, for example generate a quiz from a note.
+  4) Optional: deploy to Vercel or Netlify, then add the live URL to
+     Supabase Auth URL Configuration (Site URL + Redirect URLs).
+  5) Optional: add SUPABASE_URL and SUPABASE_ANON_KEY in GitHub ->
      Settings -> Secrets and variables -> Actions, for keep-alive.
+  6) Security: revoke the tokens that were pasted in chat (GitHub personal
+     access tokens and the sbp_ Supabase access token), and delete or
+     rotate the old project txhegfgklnjiivcaksyp.
 
-Tip: after each step, sign out and sign in again, then open
+Tip: after you change an Auth URL, sign out and sign in again, then open
 Settings -> AI status to see if the backend answers.
 
 ---------------------------------------------------------------------
@@ -268,7 +261,7 @@ supabase/functions/delete-account/index.ts  Account + storage deletion
 vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
 
 =====================================================================
-الحالة الحالية والمتبقي (19 ديسمبر 2026)
+الحالة الحالية والمتبقي (22 ديسمبر 2026)
 =====================================================================
 بيانات هذا المشروع:
   معرّف مشروع Supabase : ybsflruwqdrhowmzohac
@@ -283,52 +276,47 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
   .env ولا في أي متغير VITE_* ولا في GitHub. التطبيق لا يحتاجه، فمفتاح
   GEMINI_API_KEY يبقى سرًّا داخل Supabase فقط.
 
-تم التحقق من المشروع المباشر (19 ديسمبر 2026):
-  المشروع الجديد ybsflruwqdrhowmzohac يقبل مفتاح المتصفح، وخادم الحسابات
-  يرد HTTP 200.
-  طلب /rest/v1/profiles يرد HTTP 404 برسالة "Could not find the table
-  'public.profiles'"، أي أن ملف schema.sql لم يُشغّل بعد (الخطوة 2).
-  طلب /functions/v1/ai-gateway يرد HTTP 404، أي أن الدالة لم تُنشر بعد
-  (الخطوة 4).
-  طلب حاوية study-assets يرد HTTP 400، أي أن الحاوية غير موجودة، والخطوة 2
-  تنشئها. المشروع الجديد يبدأ فارغًا، فهذا كله طبيعي.
+تم التحقق من المشروع المباشر (22 ديسمبر 2026):
+  خادم الحسابات يرد HTTP 200، ومفتاح المتصفح مقبول.
+  قاعدة البيانات جاهزة: ملف schema.sql عمل بدون أخطاء، فالجداول والسياسات
+  والدوال وحاوية study-assets الخاصة موجودة.
+  طلب جدول profiles من المتصفح يرد 42501 "permission denied for table
+  profiles". هذا صحيح: القراءة للمستخدمين المسجلين فقط.
+  الدالتان ai-gateway و delete-account منشورتان وحالتهما ACTIVE، وكلتاهما
+  تتحقق من رمز المستخدم.
+  روابط الحسابات: Site URL هو http://localhost:5173، وقائمة Redirect فيها
+  http://localhost:5173/** و http://localhost:4173/**. والبريد مفعّل.
+  جيميني: السر GEMINI_API_KEY موجود، لكن Google ترفض المفتاح بردّ 401
+  "The bound service account is deleted or disabled." لذلك ميزات الذكاء
+  الاصطناعي متوقفة حتى تضع مفتاحًا صالحًا.
 
 تم إنجازه:
   [x] كود الواجهة وقاعدة البيانات والدوال مكتوب.
-  [x] ملف .env موجود على جهازك فيه رابط المشروع ومفتاح المتصفح.
-  [x] ملف .env مستثنى في .gitignore، فلا تُرفع المفاتيح إلى GitHub.
-  [ ] الرفع إلى GitHub: لم يتم بعد. الـ Commits جاهزة على جهازك. جرّبنا
-      رمزين وكلاهما يرد 403 برسالة "Resource not accessible by personal
-      access token"، أي أن GitHub لا يسمح لهما بالكتابة.
-      الحل: استخدم رمزًا كلاسيكيًا (Classic) بصلاحيتي repo و workflow،
-      أو سجّل الدخول من GitHub Desktop، ثم نفّذ:
-          git push -u origin main
+  [x] ملف .env فيه رابط المشروع ومفتاح المتصفح، وهو مستثنى في .gitignore،
+      فلا تُرفع المفاتيح إلى GitHub.
+  [x] رفع الكود إلى https://github.com/samereduhub963-debug/student-sub
+      (الفرع main).
+  [x] تشغيل supabase/schema.sql على المشروع ybsflruwqdrhowmzohac.
+  [x] نشر الدالتين ai-gateway و delete-account، وحالتهما ACTIVE.
+  [x] الحسابات: Email مفعّل، و Site URL و Redirect URLs مضبوطة.
+  [ ] مفتاح GEMINI_API_KEY صالح. المفتاح الحالي ترفضه Google.
 
 المتبقي بالترتيب:
-  0) رفع الـ Commit إلى GitHub (انظر الملاحظة أعلاه).
-  1) تدوير المفتاح السري كما هو مكتوب أعلاه.
-  2) تشغيل الملف supabase/schema.sql من SQL Editor في Supabase.
-     لا يعمل شيء قبله: الجداول والسياسات والدوال وحاوية الملفات تأتي منه.
-  3) تفعيل Email في Authentication -> Providers، وضبط Site URL و Redirect
-     URLs في Authentication -> URL Configuration.
-  4) نشر الدالتين ai-gateway و delete-account.
-     حزمة Supabase عبر npm لا تعمل على هذا الجهاز (خطأ: "No matching
-     Supabase CLI binary package found"). استخدم أحد البديلين:
-       أ) من لوحة Supabase: Edge Functions -> Deploy new function، والصق
-          محتوى supabase/functions/ai-gateway/index.ts ثم كرّر مع
-          delete-account.
-       ب) أو ثبّت الأدوات عبر Scoop: scoop install supabase
-          ثم نفّذ أوامر القسم 3.4 أعلاه.
-  5) ضبط المفتاح السري للخادم:
-       supabase secrets set GEMINI_API_KEY=مفتاح_جيميني
-     أو من لوحة Supabase: Edge Functions -> Secrets.
-  6) تشغيل npm run dev، وإنشاء حساب، وإكمال الإعداد الأولي.
-  7) اختياري: النشر على Vercel أو Netlify، ثم إضافة رابط الإنتاج إلى
-     إعدادات الروابط في Supabase.
-  8) اختياري: إضافة SUPABASE_URL و SUPABASE_ANON_KEY في GitHub ->
+  1) أنشئ مفتاحًا جديدًا من https://aistudio.google.com/apikey واضبطه:
+       supabase secrets set GEMINI_API_KEY=مفتاحك_الجديد
+     أو من لوحة Supabase: Edge Functions -> Secrets. لا حاجة لإعادة النشر.
+  2) شغّل npm run dev، وأنشئ حسابًا، وأكمل الإعداد الأولي. ثم افتح
+     Settings -> AI status ويجب أن يظهر أن البوابة جاهزة.
+  3) جرّب عملية ذكاء اصطناعي واحدة، مثل توليد اختبار من ملاحظة.
+  4) اختياري: النشر على Vercel أو Netlify، ثم أضف رابط الإنتاج إلى
+     Authentication -> URL Configuration في Supabase.
+  5) اختياري: أضف SUPABASE_URL و SUPABASE_ANON_KEY في GitHub ->
      Settings -> Secrets and variables -> Actions لمهمة الإبقاء على النشاط.
+  6) الأمان: ألغِ الرموز التي أُرسلت في المحادثة (رموز GitHub الشخصية ورمز
+     Supabase الذي يبدأ بـ sbp_)، واحذف المشروع القديم
+     txhegfgklnjiivcaksyp أو دوّر مفاتيحه.
 
-نصيحة: بعد كل خطوة اخرج من الحساب وادخل من جديد، ثم افتح
+نصيحة: بعد تغيير أي رابط في الحسابات، اخرج من الحساب وادخل من جديد، ثم افتح
 Settings -> AI status لمعرفة إن كان الخادم يستجيب.
 
 =====================================================================
