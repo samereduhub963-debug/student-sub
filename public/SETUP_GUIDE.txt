@@ -9,10 +9,12 @@ Storage, Edge Functions). The Gemini API key lives ONLY in Supabase secrets.
 0. CURRENT STATUS — WHAT IS DONE AND WHAT IS LEFT (19 Dec 2026)
 ---------------------------------------------------------------------
 Project values for this copy of the app:
-  Supabase project ref : txhegfgklnjiivcaksyp
-  Supabase project URL : https://txhegfgklnjiivcaksyp.supabase.co
+  Supabase project ref : ybsflruwqdrhowmzohac
+  Supabase project URL : https://ybsflruwqdrhowmzohac.supabase.co
   Browser key          : VITE_SUPABASE_ANON_KEY in .env (publishable key)
-  GitHub repository    : https://github.com/alaahamod5th-tech/studend-sub
+  GitHub repository    : https://github.com/samereduhub963-debug/student-sub
+                         (an older remote points to
+                         alaahamod5th-tech/studend-sub)
 
 Security note about the secret key (sb_secret_...):
   It is NOT in this file and NOT in the repository. It was sent in a chat
@@ -23,22 +25,25 @@ Security note about the secret key (sb_secret_...):
   GEMINI_API_KEY as a Supabase secret only.
 
 CHECKED AGAINST THE LIVE PROJECT (19 Dec 2026)
-  Auth endpoint answers with HTTP 200. The project is running.
+  The new project ybsflruwqdrhowmzohac accepts the browser key: Auth health
+  answers HTTP 200.
   GET /rest/v1/profiles -> HTTP 404 "Could not find the table
   'public.profiles'". The schema is NOT loaded yet (step 2 below).
   POST /functions/v1/ai-gateway -> HTTP 404. The function is NOT deployed
   yet (step 4 below).
+  GET /storage/v1/bucket/study-assets -> HTTP 400. The bucket is NOT there
+  yet; step 2 creates it.
+  A new project starts with no data, so all of the above is normal.
 
 DONE
   [x] Frontend code, database schema, and Edge Functions are written.
   [x] .env file created locally with the project URL and browser key.
   [x] .env is in .gitignore, so keys are not uploaded to GitHub.
-  [ ] Push to GitHub: NOT done yet. The first commit is ready on this
-      machine, but the saved GitHub login (Eng-Alaa-Hamod) is not allowed
-      to write to alaahamod5th-tech/studend-sub. GitHub answered:
-      "Permission to alaahamod5th-tech/studend-sub.git denied".
-      Fix: sign in to GitHub with the owner account, or use a token that
-      has repo scope, then run:
+  [ ] Push to GitHub: NOT done yet. The commits are ready on this machine.
+      Both tokens that were tried answer with 403 "Resource not accessible
+      by personal access token" on write, so GitHub does not allow them to
+      push. Fix: use a Classic token with the repo and workflow scopes, or
+      sign in with GitHub Desktop, then run:
           git push -u origin main
 
 LEFT (do these in order)
@@ -136,7 +141,7 @@ appearance mode (Light, Dark, System).
 3.4 Deploy the Edge Functions
 In the project folder:
      supabase login
-     supabase link --project-ref txhegfgklnjiivcaksyp
+     supabase link --project-ref ybsflruwqdrhowmzohac
      supabase functions deploy ai-gateway
      supabase functions deploy delete-account
 Find YOUR_PROJECT_REF in Supabase -> Project Settings -> General.
@@ -266,9 +271,9 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
 الحالة الحالية والمتبقي (19 ديسمبر 2026)
 =====================================================================
 بيانات هذا المشروع:
-  معرّف مشروع Supabase : txhegfgklnjiivcaksyp
-  رابط المشروع         : https://txhegfgklnjiivcaksyp.supabase.co
-  المستودع على GitHub  : https://github.com/alaahamod5th-tech/studend-sub
+  معرّف مشروع Supabase : ybsflruwqdrhowmzohac
+  رابط المشروع         : https://ybsflruwqdrhowmzohac.supabase.co
+  المستودع على GitHub  : https://github.com/samereduhub963-debug/student-sub
   مفتاح المتصفح        : VITE_SUPABASE_ANON_KEY في ملف .env (المفتاح العام).
 
 تنبيه أمني عن المفتاح السري (sb_secret_...):
@@ -279,22 +284,24 @@ vercel.json / netlify.toml / public/_redirects   Hosting SPA configs
   GEMINI_API_KEY يبقى سرًّا داخل Supabase فقط.
 
 تم التحقق من المشروع المباشر (19 ديسمبر 2026):
-  خادم الحسابات يعمل ويرد HTTP 200.
+  المشروع الجديد ybsflruwqdrhowmzohac يقبل مفتاح المتصفح، وخادم الحسابات
+  يرد HTTP 200.
   طلب /rest/v1/profiles يرد HTTP 404 برسالة "Could not find the table
   'public.profiles'"، أي أن ملف schema.sql لم يُشغّل بعد (الخطوة 2).
   طلب /functions/v1/ai-gateway يرد HTTP 404، أي أن الدالة لم تُنشر بعد
   (الخطوة 4).
+  طلب حاوية study-assets يرد HTTP 400، أي أن الحاوية غير موجودة، والخطوة 2
+  تنشئها. المشروع الجديد يبدأ فارغًا، فهذا كله طبيعي.
 
 تم إنجازه:
   [x] كود الواجهة وقاعدة البيانات والدوال مكتوب.
   [x] ملف .env موجود على جهازك فيه رابط المشروع ومفتاح المتصفح.
   [x] ملف .env مستثنى في .gitignore، فلا تُرفع المفاتيح إلى GitHub.
-  [ ] الرفع إلى GitHub: لم يتم بعد. أول Commit جاهز على جهازك، لكن حساب
-      GitHub المحفوظ (Eng-Alaa-Hamod) لا يملك صلاحية الكتابة في
-      alaahamod5th-tech/studend-sub، ورد GitHub:
-      "Permission to alaahamod5th-tech/studend-sub.git denied".
-      الحل: سجّل الدخول بحساب المالك، أو استخدم رمزًا (Token) بصلاحية
-      repo، ثم نفّذ:
+  [ ] الرفع إلى GitHub: لم يتم بعد. الـ Commits جاهزة على جهازك. جرّبنا
+      رمزين وكلاهما يرد 403 برسالة "Resource not accessible by personal
+      access token"، أي أن GitHub لا يسمح لهما بالكتابة.
+      الحل: استخدم رمزًا كلاسيكيًا (Classic) بصلاحيتي repo و workflow،
+      أو سجّل الدخول من GitHub Desktop، ثم نفّذ:
           git push -u origin main
 
 المتبقي بالترتيب:
@@ -346,7 +353,7 @@ Settings -> AI status لمعرفة إن كان الخادم يستجيب.
        http://localhost:5173  (وعنوان الإنتاج بعد النشر)
    - انشر الدوال:
        supabase login
-       supabase link --project-ref txhegfgklnjiivcaksyp
+       supabase link --project-ref ybsflruwqdrhowmzohac
        supabase functions deploy ai-gateway
        supabase functions deploy delete-account
    - أضف المفاتيح السرية:

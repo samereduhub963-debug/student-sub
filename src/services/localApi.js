@@ -1,337 +1,60 @@
-import { localGet, localSet, uid, todayISO, addDays, startOfWeek, normalizeText, clamp } from '@/lib/utils';
+import { localGet, localSet, uid, todayISO, addDays, normalizeText, clamp } from '@/lib/utils';
 import { levelFromXp, questsForDay, FREEZE_COST, MAX_FREEZE_TOKENS } from '@/lib/gamification';
 import { AI_DAILY_LIMIT, STORAGE_SOFT_CAP_BYTES, MAX_AUDIO_SECONDS, XP_RULES } from '@/lib/constants';
 import { AppError } from '@/lib/errors';
 
-const DB_KEY = 'monostudy:demoDb:v3';
+const DB_KEY = 'monostudy:demoDb:v4';
 const DEMO_USER = 'demo-user';
 
 const clone = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
 const delay = (ms = 160) => new Promise((r) => setTimeout(r, ms));
 const iso = (d) => new Date(d).toISOString();
-const dateOnly = (offsetDays = 0) => todayISO(addDays(new Date(), offsetDays));
 
 function createSeed() {
+  // Demo data removed: a new demo profile starts empty.
   const now = new Date();
-  const createdAt = iso(addDays(now, -24));
-  const subjBio = 'subj_bio';
-  const subjChem = 'subj_chem';
-  const subjHist = 'subj_hist';
-  const weekStart = todayISO(startOfWeek(now));
-
-  const q = (id, type, question, options, correctAnswer, explanation, acceptedAnswers = []) => ({
-    id,
-    type,
-    question,
-    options,
-    correctAnswer,
-    explanation,
-    acceptedAnswers,
-  });
-
-  const bioQuestions = [
-    q('q1', 'mcq', 'Which organelle is known as the powerhouse of the cell?', ['Mitochondrion', 'Ribosome', 'Golgi apparatus', 'Lysosome'], 'Mitochondrion', 'Mitochondria produce most of the cell’s ATP through cellular respiration.'),
-    q('q2', 'true_false', 'Mitosis produces two genetically identical daughter cells.', ['True', 'False'], 'true', 'Mitosis is an equational division: two daughter cells get the same chromosome set as the parent cell.'),
-    q('q3', 'fill_blank', 'The process by which a cell divides its nucleus is called ______.', [], 'mitosis', 'Mitosis is nuclear division that produces two identical nuclei.', ['mitosis']),
-    q('q4', 'short_answer', 'Name one difference between mitosis and meiosis.', [], 'Mitosis produces two identical diploid cells; meiosis produces four genetically different haploid cells.', 'Mitosis keeps the chromosome number (diploid → diploid). Meiosis halves it and creates genetic variation.', ['diploid', 'haploid', 'genetically different', 'four cells', 'two identical']),
-    q('q5', 'mcq', 'What is the main product of photosynthesis?', ['Glucose', 'Carbon dioxide', 'Water', 'ATP'], 'Glucose', 'Photosynthesis uses light, water, and CO₂ to make glucose and release oxygen.'),
-  ];
-
-  const bioReviewQuestions = [
-    q('r1', 'mcq', 'Where does translation occur?', ['Ribosome', 'Nucleus', 'Mitochondrion', 'Vacuole'], 'Ribosome', 'Ribosomes read mRNA and assemble amino acids into proteins.'),
-    q('r2', 'true_false', 'Diffusion requires ATP energy.', ['True', 'False'], 'false', 'Diffusion is passive transport: molecules move down their concentration gradient without ATP.'),
-    q('r3', 'fill_blank', 'The movement of water across a membrane is called ______.', [], 'osmosis', 'Osmosis is the diffusion of water through a selectively permeable membrane.', ['osmosis']),
-    q('r4', 'mcq', 'In which phase of mitosis do chromosomes line up at the cell equator?', ['Metaphase', 'Prophase', 'Anaphase', 'Telophase'], 'Metaphase', 'Metaphase is the “middle” stage: chromosomes align on the metaphase plate.'),
-    q('r5', 'short_answer', 'What is the main function of the Golgi apparatus?', [], 'It modifies, sorts, and packages proteins and lipids for transport.', 'The Golgi receives vesicles from the ER, modifies their contents, and sends them to their destination.', ['modify', 'package', 'sort', 'protein']),
-  ];
-
-  const chemQuestions = [
-    q('c1', 'mcq', 'Which functional group is found in alcohols?', ['Hydroxyl (–OH)', 'Carboxyl (–COOH)', 'Carbonyl (C=O)', 'Amino (–NH₂)'], 'Hydroxyl (–OH)', 'Alcohols contain a hydroxyl group bonded to a saturated carbon.'),
-    q('c2', 'mcq', 'What is the general formula of alkanes?', ['CnH2n+2', 'CnH2n', 'CnH2n−2', 'CnH2nO'], 'CnH2n+2', 'Alkanes are saturated hydrocarbons with the general formula CnH2n+2.'),
-    q('c3', 'true_false', 'Alkenes contain at least one carbon–carbon double bond.', ['True', 'False'], 'true', 'The double bond is what makes an alkene unsaturated.'),
-    q('c4', 'fill_blank', 'A benzene ring has ______ delocalised electrons.', [], '6', 'Six π electrons are delocalised above and below the planar benzene ring.', ['6', 'six']),
-  ];
-
-  const notes = [
-    {
-      id: 'note_bio_membrane',
-      user_id: DEMO_USER,
-      subject_id: subjBio,
-      type: 'written',
-      title: 'Cell Membrane & Transport',
-      content: `## The fluid mosaic model\n\nThe cell membrane is a **phospholipid bilayer** with proteins, cholesterol, and carbohydrates floating in it.\n\n### Transport types\n- **Passive transport** — no ATP needed: diffusion, osmosis, facilitated diffusion.\n- **Active transport** — uses ATP to move substances against a gradient.\n- **Endocytosis / exocytosis** — bulk transport in vesicles.\n\n> Memory hook: *Passive = downhill. Active = uphill and pays the ATP bill.*`,
-      transcript: '',
-      summary: '',
-      storage_path: null,
-      mime_type: null,
-      size_bytes: 0,
-      created_at: iso(addDays(now, -6)),
-      updated_at: iso(addDays(now, -2)),
+  return {
+    profile: {
+      id: DEMO_USER,
+      full_name: '',
+      language: 'en',
+      theme: 'light',
+      theme_palette: 'monochrome',
+      color_mode: 'light',
+      daily_goal_minutes: 30,
+      exam_deadlines: [],
+      xp: 0,
+      level: levelFromXp(0),
+      streak: 0,
+      longest_streak: 0,
+      last_study_date: null,
+      freeze_tokens: 0,
+      storage_used_bytes: 0,
+      storage_cap_bytes: STORAGE_SOFT_CAP_BYTES,
+      ai_model_preference: 'auto',
+      ai_fallback_log: [],
+      onboarding_complete: false,
+      created_at: iso(now),
+      updated_at: iso(now),
     },
-    {
-      id: 'note_bio_mitosis',
-      user_id: DEMO_USER,
-      subject_id: subjBio,
-      type: 'written',
-      title: 'Mitosis vs Meiosis',
-      content: `## Mitosis\n- One division → **two identical diploid** cells.\n- Used for growth and repair.\n- Stages: **PMAT** — Prophase, Metaphase, Anaphase, Telophase.\n\n## Meiosis\n- Two divisions → **four genetically different haploid** cells.\n- Used for gametes (sperm and egg).\n- Crossing over in prophase I creates variation.\n\n| Feature | Mitosis | Meiosis |\n| --- | --- | --- |\n| Daughter cells | 2 | 4 |\n| Ploidy | Diploid | Haploid |\n| Genetic result | Identical | Different |`,
-      transcript: '',
-      summary: '',
-      storage_path: null,
-      mime_type: null,
-      size_bytes: 0,
-      created_at: iso(addDays(now, -5)),
-      updated_at: iso(addDays(now, -3)),
-    },
-    {
-      id: 'note_bio_voice',
-      user_id: DEMO_USER,
-      subject_id: subjBio,
-      type: 'voice',
-      title: 'Photosynthesis quick recap',
-      content: '',
-      transcript:
-        'Photosynthesis happens in the chloroplast. The light reactions happen in the thylakoid membranes and make ATP and NADPH. The Calvin cycle happens in the stroma and uses that energy to turn carbon dioxide into glucose. Oxygen is released as a by-product when water is split.',
-      summary:
-        '- Chloroplast: thylakoids (light reactions) and stroma (Calvin cycle).\n- Light reactions make ATP and NADPH.\n- Calvin cycle fixes CO₂ into glucose; O₂ is released.',
-      storage_path: null,
-      mime_type: 'audio/webm',
-      size_bytes: 0,
-      created_at: iso(addDays(now, -4)),
-      updated_at: iso(addDays(now, -4)),
-    },
-    {
-      id: 'note_chem_groups',
-      user_id: DEMO_USER,
-      subject_id: subjChem,
-      type: 'written',
-      title: 'Functional Groups Cheat Sheet',
-      content: `## Common functional groups\n\n- **Hydroxyl (–OH):** alcohols\n- **Carboxyl (–COOH):** carboxylic acids\n- **Carbonyl (C=O):** aldehydes and ketones\n- **Amino (–NH₂):** amines\n\n### Naming tip\nFind the longest carbon chain, then give the functional group the lowest possible number.`,
-      transcript: '',
-      summary: '',
-      storage_path: null,
-      mime_type: null,
-      size_bytes: 0,
-      created_at: iso(addDays(now, -7)),
-      updated_at: iso(addDays(now, -4)),
-    },
-    {
-      id: 'note_hist_revolution',
-      user_id: DEMO_USER,
-      subject_id: subjHist,
-      type: 'written',
-      title: 'Industrial Revolution: Causes',
-      content: `## Why Britain first?\n- **Coal and iron** were close to each other.\n- **Capital** from trade and colonial markets.\n- **Agricultural revolution** freed up labor.\n- **Stable political system** protected property and patents.\n\n### Key invention\nThe steam engine turned coal into reliable power for factories and railways.`,
-      transcript: '',
-      summary: '',
-      storage_path: null,
-      mime_type: null,
-      size_bytes: 0,
-      created_at: iso(addDays(now, -9)),
-      updated_at: iso(addDays(now, -6)),
-    },
-  ];
-
-  const files = [
-    {
-      id: 'file_bio',
-      user_id: DEMO_USER,
-      subject_id: subjBio,
-      name: 'Cell_Division_Summary.pdf',
-      mime_type: 'application/pdf',
-      size_bytes: 0,
-      storage_path: null,
-      extracted_text:
-        'Cell division allows organisms to grow, repair tissues, and reproduce. Mitosis produces two genetically identical diploid cells and is used for growth and repair. Meiosis produces four genetically different haploid cells called gametes. Before mitosis, DNA is copied during interphase. In prophase chromosomes condense, in metaphase they align at the equator, in anaphase sister chromatids separate, and in telophase two nuclei form. Cytokinesis then divides the cytoplasm.',
-      page_count: 3,
-      page_range: '1-3',
-      keep_raw: false,
-      created_at: iso(addDays(now, -5)),
-    },
-  ];
-
-  const quizzes = [
-    { id: 'quiz_bio_1', user_id: DEMO_USER, subject_id: subjBio, title: 'Cell Biology Check-in', difficulty: 'medium', mode: 'practice', source_type: 'notes', source_label: 'Cell Biology notes', questions: bioQuestions, created_at: iso(addDays(now, -3)) },
-    { id: 'quiz_bio_2', user_id: DEMO_USER, subject_id: subjBio, title: 'Cell Biology Review', difficulty: 'mixed', mode: 'exam', source_type: 'file', source_label: 'Cell_Division_Summary.pdf', questions: bioReviewQuestions, created_at: iso(addDays(now, -8)) },
-    { id: 'quiz_chem_1', user_id: DEMO_USER, subject_id: subjChem, title: 'Functional Groups Drill', difficulty: 'easy', mode: 'practice', source_type: 'notes', source_label: 'Functional Groups Cheat Sheet', questions: chemQuestions, created_at: iso(addDays(now, -5)) },
-  ];
-
-  const attempts = [
-    { id: 'att_bio_1', user_id: DEMO_USER, quiz_id: 'quiz_bio_1', subject_id: subjBio, answers: ['Mitochondrion', 'false', 'mitosis', 'Mitosis has two divisions', 'Glucose'], score: 3, total: 5, duration_seconds: 212, completed_at: iso(addDays(now, -3)) },
-    { id: 'att_bio_2', user_id: DEMO_USER, quiz_id: 'quiz_bio_2', subject_id: subjBio, answers: ['Ribosome', 'true', 'osmosis', 'Metaphase', 'It modifies and packages proteins'], score: 4, total: 5, duration_seconds: 410, completed_at: iso(addDays(now, -8)) },
-    { id: 'att_chem_1', user_id: DEMO_USER, quiz_id: 'quiz_chem_1', subject_id: subjChem, answers: ['Hydroxyl (–OH)', 'CnH2n', 'true', '6'], score: 3, total: 4, duration_seconds: 165, completed_at: iso(addDays(now, -5)) },
-  ];
-
-  const mistakes = [
-    { id: 'mis_bio_q2', user_id: DEMO_USER, subject_id: subjBio, question: bioQuestions[1], wrong_count: 1, last_wrong_at: iso(addDays(now, -3)), resolved: false, resolved_at: null },
-    { id: 'mis_bio_q4', user_id: DEMO_USER, subject_id: subjBio, question: bioQuestions[3], wrong_count: 1, last_wrong_at: iso(addDays(now, -3)), resolved: false, resolved_at: null },
-    { id: 'mis_chem_c2', user_id: DEMO_USER, subject_id: subjChem, question: chemQuestions[1], wrong_count: 1, last_wrong_at: iso(addDays(now, -5)), resolved: false, resolved_at: null },
-    { id: 'mis_bio_r2', user_id: DEMO_USER, subject_id: subjBio, question: bioReviewQuestions[1], wrong_count: 1, last_wrong_at: iso(addDays(now, -8)), resolved: true, resolved_at: iso(addDays(now, -4)) },
-  ];
-
-  const cards = [
-    ['card_1', subjBio, 'Which organelle is the powerhouse of the cell?', 'Mitochondrion — it produces ATP through cellular respiration.', 0],
-    ['card_2', subjBio, 'What does the cell membrane control?', 'What enters and leaves the cell. It is a selectively permeable phospholipid bilayer.', 0],
-    ['card_3', subjBio, 'How does mitosis differ from meiosis?', 'Mitosis: 2 identical diploid cells. Meiosis: 4 genetically different haploid cells.', 1],
-    ['card_4', subjBio, 'Where does translation occur?', 'On the ribosome, which reads mRNA and builds a protein.', 0],
-    ['card_5', subjBio, 'What is osmosis?', 'The diffusion of water across a selectively permeable membrane.', 2],
-    ['card_6', subjBio, 'What are the products of photosynthesis?', 'Glucose and oxygen (using light, water, and carbon dioxide).', 4],
-    ['card_7', subjChem, 'What functional group defines alcohols?', 'The hydroxyl group (–OH).', 0],
-    ['card_8', subjChem, 'General formula of alkanes?', 'CnH2n+2 — saturated hydrocarbons.', 1],
-    ['card_9', subjChem, 'What is a benzene ring?', 'A planar ring of six carbons with six delocalised π electrons.', 3],
-  ].map(([id, subject_id, front, back, dueOffset]) => ({
-    id,
-    user_id: DEMO_USER,
-    subject_id,
-    front,
-    back,
-    ease: 2.5,
-    interval_days: 1,
-    repetitions: 1,
-    due_date: dateOnly(dueOffset),
-    created_at: iso(addDays(now, -4)),
-    updated_at: iso(addDays(now, -4)),
-  }));
-
-  const scheduleDays = buildDemoSchedule(now, weekStart, [subjBio, subjChem, subjHist], [], true);
-
-  const xpEvents = [];
-  let xpTotal = 0;
-  const pushXp = (amount, reason, refId, offsetDays) => {
-    xpEvents.push({ id: uid('xp'), user_id: DEMO_USER, amount, reason, ref_id: refId, created_at: iso(addDays(now, offsetDays)) });
-    xpTotal += amount;
-  };
-  pushXp(20, 'quiz_complete', 'att_bio_2', -8);
-  pushXp(15, 'quiz_high_score', 'att_bio_2', -8);
-  pushXp(5, 'mistake_mastered', 'mis_bio_r2', -8);
-  pushXp(20, 'quiz_complete', 'att_chem_1', -5);
-  pushXp(15, 'quiz_high_score', 'att_chem_1', -5);
-  pushXp(20, 'quiz_complete', 'att_bio_1', -3);
-  pushXp(5, 'note_written', 'note_hist_revolution', -6);
-  pushXp(5, 'note_written', 'note_bio_membrane', -6);
-  pushXp(5, 'note_written', 'note_bio_mitosis', -5);
-  pushXp(5, 'note_written', 'note_chem_groups', -7);
-  pushXp(15, 'focus_session', 'seed_focus_1', -6);
-  pushXp(15, 'focus_session', 'seed_focus_2', -4);
-  pushXp(15, 'focus_session', 'seed_focus_3', -2);
-  pushXp(15, 'focus_session', 'seed_focus_4', -1);
-  pushXp(15, 'focus_session', 'seed_focus_today', 0);
-  pushXp(20, 'daily_quest', 'seed_quest_1', -1);
-
-  const studyLogs = [
-    { id: 'log_1', user_id: DEMO_USER, subject_id: subjBio, ref_id: 'seed_focus_1', kind: 'focus', minutes: 25, xp_awarded: 15, created_at: iso(addDays(now, -6)) },
-    { id: 'log_2', user_id: DEMO_USER, subject_id: subjChem, ref_id: 'seed_focus_2', kind: 'focus', minutes: 25, xp_awarded: 15, created_at: iso(addDays(now, -4)) },
-    { id: 'log_3', user_id: DEMO_USER, subject_id: subjBio, ref_id: 'seed_focus_3', kind: 'focus', minutes: 25, xp_awarded: 15, created_at: iso(addDays(now, -2)) },
-    { id: 'log_4', user_id: DEMO_USER, subject_id: subjHist, ref_id: 'seed_focus_4', kind: 'focus', minutes: 25, xp_awarded: 15, created_at: iso(addDays(now, -1)) },
-    { id: 'log_5', user_id: DEMO_USER, subject_id: subjBio, ref_id: 'seed_focus_today', kind: 'focus', minutes: 25, xp_awarded: 15, created_at: iso(now) },
-  ];
-
-  const profile = {
-    id: DEMO_USER,
-    full_name: 'Demo Learner',
-    language: 'en',
-    theme: 'light',
-    theme_palette: 'monochrome',
-    color_mode: 'light',
-    daily_goal_minutes: 30,
-    exam_deadlines: [{ title: 'Biology Final', date: dateOnly(12) }],
-    xp: xpTotal,
-    level: levelFromXp(xpTotal),
-    streak: 3,
-    longest_streak: 5,
-    last_study_date: dateOnly(-1),
-    freeze_tokens: 1,
-    storage_used_bytes: 0,
-    storage_cap_bytes: STORAGE_SOFT_CAP_BYTES,
-    ai_model_preference: 'auto',
-    ai_fallback_log: [],
-    onboarding_complete: true,
-    created_at: createdAt,
-    updated_at: iso(now),
-  };
-
-  const db = {
-    profile,
-    subjects: [
-      { id: subjBio, user_id: DEMO_USER, title: 'Cell Biology', description: 'Cells, organelles, mitosis, and energy.', icon: 'Brain', exam_date: dateOnly(12), priority: 'high', progress: 62, archived: false, created_at: iso(addDays(now, -12)), updated_at: iso(addDays(now, -1)) },
-      { id: subjChem, user_id: DEMO_USER, title: 'Organic Chemistry', description: 'Functional groups, bonding, and reactions.', icon: 'FlaskConical', exam_date: dateOnly(20), priority: 'medium', progress: 38, archived: false, created_at: iso(addDays(now, -10)), updated_at: iso(addDays(now, -2)) },
-      { id: subjHist, user_id: DEMO_USER, title: 'World History', description: 'Revolutions, empires, and modern ideas.', icon: 'Landmark', exam_date: dateOnly(34), priority: 'low', progress: 75, archived: false, created_at: iso(addDays(now, -14)), updated_at: iso(addDays(now, -4)) },
-    ],
-    notes,
-    files,
-    quizzes,
-    quiz_attempts: attempts,
-    mistakes,
-    flashcards: cards,
-    chat_threads: [
-      { id: 'thread_bio', user_id: DEMO_USER, subject_id: subjBio, title: 'Cell Biology Tutor', rolling_summary: 'We discussed the cell membrane, passive vs active transport, and the stages of mitosis.', created_at: iso(addDays(now, -2)), updated_at: iso(addDays(now, -1)) },
-    ],
-    chat_messages: [
-      { id: 'msg_1', user_id: DEMO_USER, thread_id: 'thread_bio', role: 'user', content: 'Explain passive and active transport simply.', created_at: iso(addDays(now, -2)) },
-      { id: 'msg_2', user_id: DEMO_USER, thread_id: 'thread_bio', role: 'assistant', content: 'Think of a hill.\n\n- **Passive transport** lets molecules roll **downhill** (from high to low concentration). No energy is needed. Examples: diffusion, osmosis, facilitated diffusion.\n- **Active transport** pushes molecules **uphill** (from low to high concentration). That costs ATP. Example: the sodium–potassium pump.\n\n> Passive goes with the gradient. Active goes against it and pays the energy bill.', created_at: iso(addDays(now, -2)) },
-    ],
-    study_schedules: [
-      { id: 'sched_demo', user_id: DEMO_USER, week_start: weekStart, inputs: { days: ['mon', 'tue', 'wed', 'thu', 'sat', 'sun'], daily_hours: 2, session_length: 45 }, schedule: { days: scheduleDays, tips: ['Review Cell Biology first: it has the nearest exam.', 'Keep the last 10 minutes of each block for active recall.'] }, created_at: iso(addDays(now, -1)), updated_at: iso(now) },
-    ],
-    study_logs: studyLogs,
-    xp_events: xpEvents,
-    user_achievements: [
-      { id: 'ach_1', user_id: DEMO_USER, achievement_key: 'first_quiz', unlocked_at: iso(addDays(now, -8)) },
-      { id: 'ach_2', user_id: DEMO_USER, achievement_key: 'streak_3', unlocked_at: iso(addDays(now, -2)) },
-    ],
+    subjects: [],
+    notes: [],
+    files: [],
+    quizzes: [],
+    quiz_attempts: [],
+    mistakes: [],
+    flashcards: [],
+    chat_threads: [],
+    chat_messages: [],
+    study_schedules: [],
+    study_logs: [],
+    xp_events: [],
+    user_achievements: [],
     daily_quests: [],
     usage_counters: [],
     ai_fallback_log: [],
     blobs: {},
   };
-  recalcStorage(db);
-  db.profile.level = levelFromXp(db.profile.xp);
-  return db;
-}
-
-function buildDemoSchedule(now, weekStart, subjectIds, weakWeights = [], markPast = true) {
-  const titles = { subj_bio: 'Cell Biology', subj_chem: 'Organic Chemistry', subj_hist: 'World History' };
-  const topics = {
-    subj_bio: ['Cell membrane & transport', 'Mitosis vs meiosis', 'Photosynthesis', 'Practice weak areas'],
-    subj_chem: ['Functional groups', 'Alkanes and alkenes', 'Benzene & bonding', 'Mixed practice'],
-    subj_hist: ['Causes of the Industrial Revolution', 'Reform movements', 'Source questions', 'Timed essay plan'],
-  };
-  const weights = Object.fromEntries(weakWeights.map((w) => [w.subjectId, w.weight || 1]));
-  const start = new Date(`${weekStart}T00:00:00`);
-  const days = [];
-  for (let i = 0; i < 7; i += 1) {
-    const date = addDays(start, i);
-    const isPast = markPast && date < new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const blocks = [];
-    if (date.getDay() === 5) {
-      days.push({ date: todayISO(date), blocks });
-      continue;
-    }
-    const count = i % 2 === 0 ? 2 : 1;
-    for (let b = 0; b < count; b += 1) {
-      const subjectId = subjectIds[(i + b) % subjectIds.length] || subjectIds[0];
-      if (!subjectId) break;
-      const startHour = 17 + b * 2;
-      const startAt = `${String(startHour).padStart(2, '0')}:00`;
-      const endAt = `${String(startHour).padStart(2, '0')}:45`;
-      const done = isPast && (i + b) % 3 !== 0;
-      blocks.push({
-        id: `blk_${i}_${b}`,
-        subjectId,
-        subjectTitle: titles[subjectId] || 'Study',
-        topic: (topics[subjectId] || ['Review'])[(i + b + (weights[subjectId] ? 1 : 0)) % 4],
-        start: startAt,
-        end: endAt,
-        minutes: 45,
-        type: 'study',
-        done,
-        completedAt: done ? iso(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 18)) : null,
-        missed: isPast && !done,
-      });
-    }
-    days.push({ date: todayISO(date), blocks });
-  }
-  return days;
 }
 
 function readDb() {
@@ -1057,7 +780,7 @@ export const localApi = {
         }
       }
       const row = { id: uid('sched'), user_id: DEMO_USER, week_start, inputs, schedule, created_at: now, updated_at: now };
-      db.study_schedules = db.study_schedules.filter((s) => s.user_id !== DEMO_USER || s.id === 'sched_demo');
+      db.study_schedules = db.study_schedules.filter((s) => s.user_id !== DEMO_USER);
       db.study_schedules.push(row);
       return clone(row);
     });
