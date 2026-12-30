@@ -3,9 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   NotebookPen, Mic, Image as ImageIcon, Plus, Trash2, CheckSquare, Square, Sparkles, Layers, FileText,
-  Loader2, X, BookOpen, Check,
+  Loader2, X, BookOpen, Check, Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/form-fields';
 import { Badge, Skeleton } from '@/components/ui/feedback';
 import { EmptyState } from '@/components/EmptyState';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -35,6 +36,7 @@ export default function NotesTab({ subjectId }) {
   const [cooling, startCooldown] = useCooldown(3500);
 
   const [type, setType] = useState('written');
+  const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [isNewWritten, setIsNewWritten] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
@@ -46,6 +48,11 @@ export default function NotesTab({ subjectId }) {
   const wantNew = params.get('new') === '1';
 
   const byType = useMemo(() => notes.filter((n) => n.type === type), [notes, type]);
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return byType;
+    return byType.filter((n) => [n.title, n.content, n.transcript, n.summary].some((v) => String(v || '').toLowerCase().includes(q)));
+  }, [byType, search]);
   const selectedNote = useMemo(() => notes.find((n) => n.id === selectedId) || null, [notes, selectedId]);
   const counts = useMemo(
     () => ({
@@ -357,13 +364,21 @@ export default function NotesTab({ subjectId }) {
       <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="min-w-0">
           {byType.length ? (
-            byType.length > 25 ? (
-              <Suspense fallback={<div className="space-y-2">{byType.slice(0, 6).map(renderCard)}</div>}>
-                <VirtualList items={byType} estimateSize={92} renderItem={renderCard} className="h-[560px]" />
+            <div className="relative mb-2">
+              <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('notes.searchPlaceholder')} aria-label={t('notes.searchPlaceholder')} className="h-9 ps-8 text-xs" />
+            </div>
+          ) : null}
+          {visible.length ? (
+            visible.length > 25 ? (
+              <Suspense fallback={<div className="space-y-2">{visible.slice(0, 6).map(renderCard)}</div>}>
+                <VirtualList items={visible} estimateSize={92} renderItem={renderCard} className="h-[560px]" />
               </Suspense>
             ) : (
-              <div className="max-h-[560px] space-y-2 overflow-y-auto pe-1">{byType.map(renderCard)}</div>
+              <div className="max-h-[560px] space-y-2 overflow-y-auto pe-1">{visible.map(renderCard)}</div>
             )
+          ) : search.trim() ? (
+            <EmptyState compact icon={Search} title={t('notes.noSearchResults')} description={t('notes.noSearchResultsHint')} />
           ) : (
             <EmptyState
               compact
@@ -373,10 +388,10 @@ export default function NotesTab({ subjectId }) {
               action={type === 'written' ? <Button size="sm" onClick={newWritten}><Plus className="h-3.5 w-3.5" />{t('notes.newNote')}</Button> : null}
             />
           )}
-          {selectionMode && byType.length ? (
+          {selectionMode && visible.length ? (
             <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
               <span>{t('notes.selectedCount', { n: selectedIds.size })}</span>
-              <button type="button" onClick={() => setSelectedIds(new Set(byType.map((n) => n.id)))} className="font-semibold text-foreground underline underline-offset-2">
+              <button type="button" onClick={() => setSelectedIds(new Set(visible.map((n) => n.id)))} className="font-semibold text-foreground underline underline-offset-2">
                 {t('common.all')}
               </button>
             </div>
