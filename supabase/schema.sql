@@ -1369,10 +1369,10 @@ grant update (full_name, language, theme, theme_palette, color_mode, daily_goal_
 grant select, insert, update, delete on public.subjects to authenticated;
 grant select, insert, update, delete on public.notes to authenticated;
 grant select, insert, update, delete on public.files to authenticated;
-grant select, insert on public.quizzes to authenticated;
+grant select, insert, delete on public.quizzes to authenticated;
 grant select on public.quiz_attempts to authenticated;
 grant select, delete on public.mistakes to authenticated;
-grant select, insert, delete on public.flashcards to authenticated;
+grant select, insert, update, delete on public.flashcards to authenticated;
 grant select, insert, update on public.chat_threads to authenticated;
 grant select, insert, delete on public.chat_messages to authenticated;
 grant select, insert, update on public.study_schedules to authenticated;
