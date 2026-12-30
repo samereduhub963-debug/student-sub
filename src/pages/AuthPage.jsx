@@ -58,8 +58,12 @@ export default function AuthPage() {
 
   useEffect(() => {
     reset({ email: '', password: '', confirm: '', full_name: '' });
-    setInfo('');
   }, [mode, recovery, reset]);
+
+  const switchMode = (next) => {
+    setInfo('');
+    setMode(next);
+  };
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -266,7 +270,7 @@ export default function AuthPage() {
                     </div>
                   </Field>
                   <div className="flex justify-end">
-                    <button type="button" onClick={() => setMode('reset')} className="text-xs font-medium underline-offset-4 hover:underline">
+                    <button type="button" onClick={() => switchMode('reset')} className="text-xs font-medium underline-offset-4 hover:underline">
                       {t('auth.forgot')}
                     </button>
                   </div>
@@ -280,20 +284,20 @@ export default function AuthPage() {
 
             <div className="mt-6 text-center text-sm">
               {recovery || mode === 'reset' ? (
-                <button type="button" onClick={() => { setRecovery(false); setMode('signin'); }} className="font-semibold underline underline-offset-4">
+                <button type="button" onClick={() => { setRecovery(false); switchMode('signin'); }} className="font-semibold underline underline-offset-4">
                   {t('auth.backToSignIn')}
                 </button>
               ) : mode === 'signup' ? (
                 <p className="text-muted-foreground">
                   {t('auth.haveAccount')}{' '}
-                  <button type="button" onClick={() => setMode('signin')} className="font-semibold text-foreground underline underline-offset-4">
+                  <button type="button" onClick={() => switchMode('signin')} className="font-semibold text-foreground underline underline-offset-4">
                     {t('auth.signIn')}
                   </button>
                 </p>
               ) : (
                 <p className="text-muted-foreground">
                   {t('auth.noAccount')}{' '}
-                  <button type="button" onClick={() => setMode('signup')} className="font-semibold text-foreground underline underline-offset-4">
+                  <button type="button" onClick={() => switchMode('signup')} className="font-semibold text-foreground underline underline-offset-4">
                     {t('auth.signUp')}
                   </button>
                 </p>
