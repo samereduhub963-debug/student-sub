@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Check, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { GOOGLE_AUTH_ENABLED } from '@/lib/constants';
 import { notify } from '@/lib/notify';
 import { toAppError } from '@/lib/errors';
 import { Logo } from '@/components/Logo';
@@ -194,7 +195,7 @@ export default function AuthPage() {
 
             {info ? <div className="mt-4 rounded-lg border-2 border-foreground px-3.5 py-3 text-sm font-medium">{info}</div> : null}
 
-            {!recovery && mode !== 'reset' ? (
+            {!recovery && mode !== 'reset' && GOOGLE_AUTH_ENABLED ? (
               <>
                 <Button variant="outline" size="lg" className="mt-6 w-full" onClick={google} type="button">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="currentColor">

@@ -4,6 +4,9 @@ export const STORAGE_SOFT_CAP_BYTES =
   Number(import.meta.env.VITE_STORAGE_SOFT_CAP_MB || 200) * 1024 * 1024;
 // 0 = no daily limit. Set VITE_AI_DAILY_LIMIT to a positive number to show/enable a limit.
 export const AI_DAILY_LIMIT = Number(import.meta.env.VITE_AI_DAILY_LIMIT || 0);
+// Google sign-in stays hidden until Supabase has a Google Client ID and Secret.
+// Set VITE_ENABLE_GOOGLE_AUTH=true to show the button again.
+export const GOOGLE_AUTH_ENABLED = import.meta.env.VITE_ENABLE_GOOGLE_AUTH === 'true';
 
 export const AI_PRIMARY_MODEL = import.meta.env.VITE_AI_PRIMARY_MODEL || 'gemini-3.5-flash-lite';
 export const AI_FALLBACK_MODELS = (
