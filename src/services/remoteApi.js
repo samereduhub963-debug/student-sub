@@ -1,10 +1,21 @@
 import { supabase } from '@/lib/supabase';
 import { AppError, toAppError } from '@/lib/errors';
-import { todayISO, uid, clamp } from '@/lib/utils';
+import { todayISO, clamp } from '@/lib/utils';
 import { AI_DAILY_LIMIT, STORAGE_SOFT_CAP_BYTES, MAX_AUDIO_SECONDS } from '@/lib/constants';
 import { QUEST_DEFS } from '@/lib/gamification';
 
 const BUCKET = 'study-assets';
+
+// Supabase tables use uuid primary keys. Client helpers create ids like
+// "note_<uuid>", so keep only the uuid part (or make a new one).
+function toUuid(value) {
+  if (typeof value === 'string') {
+    const match = value.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+    if (match) return match[0].toLowerCase();
+  }
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return undefined;
+}
 
 function db() {
   if (!supabase) throw new AppError('notConfigured', 'Supabase is not configured');
@@ -182,7 +193,7 @@ export const remoteApi = {
   async createNote(data) {
     return run(async () => {
       const user = await requireUser();
-      const id = data.id || uid('note');
+      const id = toUuid(data.id);
       return unwrap(
         await db()
           .from('notes')
@@ -236,7 +247,7 @@ export const remoteApi = {
         await db()
           .from('files')
           .insert({
-            id: data.id || uid('file'),
+            id: toUuid(data.id),
             user_id: user.id,
             subject_id: data.subject_id,
             name: data.name,
@@ -325,7 +336,7 @@ export const remoteApi = {
     return run(async () => {
       const user = await requireUser();
       const rows = (cards || []).map((c) => ({
-        id: uid('card'),
+        id: toUuid(),
         user_id: user.id,
         subject_id: subjectId,
         front: c.front,
@@ -387,7 +398,7 @@ export const remoteApi = {
         await db()
           .from('quizzes')
           .insert({
-            id: data.id || uid('quiz'),
+            id: toUuid(data.id),
             user_id: user.id,
             subject_id: data.subject_id || null,
             title: data.title || 'Quiz',

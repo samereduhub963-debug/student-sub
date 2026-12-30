@@ -86,9 +86,11 @@ export default function AuthPage() {
         return;
       }
       if (mode === 'signin') {
-        const { error } = await supabase.auth.signInWithPassword({ email: values.email, password: values.password });
+        const { data: signInData, error } = await supabase.auth.signInWithPassword({ email: values.email, password: values.password });
         if (error) throw error;
-        notify.success(t('toasts.welcome', { name: '' }));
+        const signedIn = signInData?.user;
+        const name = signedIn?.user_metadata?.full_name || signedIn?.email?.split('@')[0] || '';
+        notify.success(t('toasts.welcome', { name }));
         navigate('/dashboard', { replace: true });
         return;
       }
