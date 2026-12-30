@@ -1020,6 +1020,8 @@ export default {
     network: 'Network problem. Check your connection and try again.',
     offline: 'You are offline. Reconnect to use AI features. Your drafts are safe.',
     rateLimit: 'The AI is busy right now (rate limit). Wait a moment, then retry.',
+    emailRateLimited: 'Too many sign-up emails were sent. Wait about an hour, then retry, or sign in with Google.',
+    tooManyRequests: 'Too many attempts. Wait a minute, then retry.',
     dailyLimit: 'You reached today’s AI request limit. Try again tomorrow.',
     aiUnavailable: 'The AI service is temporarily unavailable. Please retry shortly.',
     timeout: 'The request took too long. Please retry.',

@@ -51,7 +51,13 @@ export function toAppError(error) {
   if (lower.includes('jwt') || lower.includes('token') && (lower.includes('expired') || lower.includes('invalid'))) {
     return new AppError('authExpired', raw, { status: 401, cause: error });
   }
-  if (lower.includes('rate limit') || lower.includes('too many requests') || lower.includes('quota') || lower.includes('resource_exhausted')) {
+  if (lower.includes('over_email_send_rate_limit') || lower.includes('email rate limit') || lower.includes('email_send_rate_limit')) {
+    return new AppError('emailRateLimited', raw, { status: 429, cause: error });
+  }
+  if (lower.includes('request rate limit') || lower.includes('too many requests')) {
+    return new AppError('tooManyRequests', raw, { status: 429, cause: error });
+  }
+  if (lower.includes('rate limit') || lower.includes('quota') || lower.includes('resource_exhausted')) {
     return new AppError('rateLimit', raw, { status: 429, cause: error });
   }
   if (lower.includes('storage cap') || lower.includes('storage limit') || lower.includes('storage_cap')) {
