@@ -17,9 +17,10 @@ import { Badge, Skeleton, Spinner } from '@/components/ui/feedback';
 import { Tabs, TabsContent, TabsList, TabsTrigger, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Progress } from '@/components/ui/radix';
 import { Segmented } from '@/components/Segmented';
 import { Markdown } from '@/components/Markdown';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { selectQuiz } from '@/store/quizSlice';
 import {
-  useSubjects, useNotes, useFiles, useMistakes, useAttempts, useSaveQuiz, useResolveMistake, useDeleteMistake,
+  useSubjects, useNotes, useFiles, useMistakes, useAttempts, useSaveQuiz, useResolveMistake, useDeleteMistake, useDeleteQuiz,
 } from '@/hooks/queries';
 import { useCooldown } from '@/hooks/useCooldown';
 import { runAi } from '@/services/ai';
@@ -66,11 +67,13 @@ function QuizHome({ view, setView, params, lang, navigate, t, i18n }) {
   const saveQuiz = useSaveQuiz();
   const resolveMistake = useResolveMistake();
   const deleteMistake = useDeleteMistake();
+  const deleteQuiz = useDeleteQuiz();
   const [cooling, startCooldown] = useCooldown(3500);
 
   const [generating, setGenerating] = useState(false);
   const [selectedNoteIds, setSelectedNoteIds] = useState(() => new Set());
   const [expandedAttempt, setExpandedAttempt] = useState(null);
+  const [deletingQuiz, setDeletingQuiz] = useState(null);
   const abortRef = useRef(null);
   const hydratedRef = useRef(false);
 
@@ -600,6 +603,9 @@ function QuizHome({ view, setView, params, lang, navigate, t, i18n }) {
                           {open ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                           {open ? t('quizzes.hideDetails') : t('quizzes.viewDetails')}
                         </Button>
+                        <Button variant="ghost" size="iconSm" onClick={() => setDeletingQuiz(a)} aria-label={t('quizzes.deleteQuiz')} title={t('quizzes.deleteQuiz')}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
                       </div>
                     </div>
                     {open ? (
@@ -633,6 +639,26 @@ function QuizHome({ view, setView, params, lang, navigate, t, i18n }) {
           )}
         </TabsContent>
       </Tabs>
+
+      <ConfirmDialog
+        open={Boolean(deletingQuiz)}
+        onOpenChange={(next) => { if (!next && !deleteQuiz.isPending) setDeletingQuiz(null); }}
+        title={t('quizzes.deleteQuiz')}
+        description={t('quizzes.deleteConfirm')}
+        confirmLabel={t('common.delete')}
+        onConfirm={async () => {
+          if (!deletingQuiz?.quiz_id) return;
+          try {
+            await deleteQuiz.mutateAsync(deletingQuiz.quiz_id);
+            notify.success(t('quizzes.deleted'));
+            setDeletingQuiz(null);
+          } catch {
+            /* handled by hook */
+          }
+        }}
+        loading={deleteQuiz.isPending}
+        dangerous
+      />
     </div>
   );
 }

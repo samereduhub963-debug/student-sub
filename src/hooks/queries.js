@@ -290,6 +290,15 @@ export function useReviewFlashcard() {
   });
 }
 
+export function useUpdateFlashcard() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, front, back }) => api.updateFlashcard(id, { front, back }),
+    onSuccess: (_d, vars) => qc.invalidateQueries({ queryKey: QK.flashcards(vars.subjectId) }),
+    onError: (e) => notify.error(e),
+  });
+}
+
 export function useDeleteFlashcard() {
   const qc = useQueryClient();
   return useMutation({
@@ -309,6 +318,19 @@ export function useSaveQuiz() {
   return useMutation({
     mutationFn: (data) => api.saveQuiz(data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['quizzes'] }),
+    onError: (e) => notify.error(e),
+  });
+}
+
+export function useDeleteQuiz() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => api.deleteQuiz(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['quizzes'] });
+      qc.invalidateQueries({ queryKey: ['attempts'] });
+      qc.invalidateQueries({ queryKey: ['subjects'] });
+    },
     onError: (e) => notify.error(e),
   });
 }

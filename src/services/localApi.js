@@ -566,10 +566,31 @@ export const localApi = {
     });
   },
 
+  async updateFlashcard(id, patch) {
+    await delay(80);
+    return mutate((db) => {
+      const card = db.flashcards.find((c) => c.id === id && c.user_id === DEMO_USER);
+      if (!card) throw new AppError('notFound');
+      if (typeof patch?.front === 'string') card.front = patch.front;
+      if (typeof patch?.back === 'string') card.back = patch.back;
+      card.updated_at = iso(new Date());
+      return clone(card);
+    });
+  },
+
   async deleteFlashcard(id) {
     await delay(80);
     mutate((db) => {
       db.flashcards = db.flashcards.filter((c) => !(c.id === id && c.user_id === DEMO_USER));
+    });
+    return true;
+  },
+
+  async deleteQuiz(id) {
+    await delay(80);
+    mutate((db) => {
+      db.quiz_attempts = db.quiz_attempts.filter((a) => a.quiz_id !== id);
+      db.quizzes = db.quizzes.filter((q) => !(q.id === id && q.user_id === DEMO_USER));
     });
     return true;
   },

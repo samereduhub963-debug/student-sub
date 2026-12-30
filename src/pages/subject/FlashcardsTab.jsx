@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
-  Layers, Plus, Sparkles, Loader2, Trash2, RotateCcw, Check, ChevronRight, BrainCircuit, X, Play, Eye,
+  Layers, Plus, Sparkles, Loader2, Trash2, RotateCcw, Check, ChevronRight, BrainCircuit, X, Play, Eye, Pencil,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea, Field } from '@/components/ui/form-fields';
@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Segmented } from '@/components/Segmented';
 import { EmptyState } from '@/components/EmptyState';
-import { useCreateFlashcard, useCreateFlashcards, useDeleteFlashcard, useFiles, useFlashcards, useMistakes, useNotes, useReviewFlashcard } from '@/hooks/queries';
+import { useCreateFlashcard, useCreateFlashcards, useDeleteFlashcard, useFiles, useFlashcards, useMistakes, useNotes, useReviewFlashcard, useUpdateFlashcard } from '@/hooks/queries';
 import { useCooldown } from '@/hooks/useCooldown';
 import { runAi } from '@/services/ai';
 import { notify } from '@/lib/notify';
@@ -33,6 +33,7 @@ export default function FlashcardsTab({ subjectId, subject }) {
   const createFlashcard = useCreateFlashcard();
   const reviewFlashcard = useReviewFlashcard();
   const deleteFlashcard = useDeleteFlashcard();
+  const updateFlashcard = useUpdateFlashcard();
   const [cooling, startCooldown] = useCooldown(3500);
 
   const [genOpen, setGenOpen] = useState(false);
@@ -41,6 +42,7 @@ export default function FlashcardsTab({ subjectId, subject }) {
   const [generating, setGenerating] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [manual, setManual] = useState({ front: '', back: '' });
+  const [editingCard, setEditingCard] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [queue, setQueue] = useState(null);
   const [qIndex, setQIndex] = useState(0);
@@ -180,6 +182,18 @@ export default function FlashcardsTab({ subjectId, subject }) {
     setFlipped(false);
   };
 
+  const openEdit = (card) => {
+    setEditingCard(card);
+    setManual({ front: card.front || '', back: card.back || '' });
+    setManualOpen(true);
+  };
+
+  const openManual = () => {
+    setEditingCard(null);
+    setManual({ front: '', back: '' });
+    setManualOpen(true);
+  };
+
   const addManual = async () => {
     const front = manual.front.trim();
     const back = manual.back.trim();
@@ -188,9 +202,15 @@ export default function FlashcardsTab({ subjectId, subject }) {
       return;
     }
     try {
-      await createFlashcard.mutateAsync({ subjectId, front, back });
-      notify.success(t('cards.manualAdded'));
+      if (editingCard) {
+        await updateFlashcard.mutateAsync({ id: editingCard.id, front, back, subjectId });
+        notify.success(t('cards.updated'));
+      } else {
+        await createFlashcard.mutateAsync({ subjectId, front, back });
+        notify.success(t('cards.manualAdded'));
+      }
       setManual({ front: '', back: '' });
+      setEditingCard(null);
       setManualOpen(false);
     } catch {
       /* handled */
@@ -235,7 +255,7 @@ export default function FlashcardsTab({ subjectId, subject }) {
             {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             {generating ? t('cards.generating') : t('cards.generate')}
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setManualOpen(true)}><Plus className="h-3.5 w-3.5" />{t('cards.createManual')}</Button>
+          <Button size="sm" variant="ghost" onClick={openManual}><Plus className="h-3.5 w-3.5" />{t('cards.createManual')}</Button>
         </div>
       </div>
 
@@ -319,9 +339,14 @@ export default function FlashcardsTab({ subjectId, subject }) {
                 <article key={c.id} className="card-mono flex flex-col p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <Badge variant={due ? 'default' : 'outline'}>{due ? t('cards.due') : t('cards.dueOn', { date: formatDate(c.due_date, lang, { year: false }) })}</Badge>
-                    <button type="button" onClick={() => setDeleting(c)} aria-label={t('common.delete')} title={t('common.delete')} className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground">
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <span className="flex items-center gap-0.5">
+                      <button type="button" onClick={() => openEdit(c)} aria-label={t('common.edit')} title={t('common.edit')} className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button type="button" onClick={() => setDeleting(c)} aria-label={t('common.delete')} title={t('common.delete')} className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
                   </div>
                   <p className="text-sm font-semibold leading-relaxed" dir="auto">{c.front}</p>
                   <p className="mt-2 line-clamp-4 flex-1 text-xs leading-6 text-muted-foreground" dir="auto">{c.back}</p>
@@ -339,7 +364,7 @@ export default function FlashcardsTab({ subjectId, subject }) {
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={() => openGenerate('notes')} disabled={generating}><Sparkles className="h-4 w-4" />{t('cards.generate')}</Button>
-              <Button variant="outline" onClick={() => setManualOpen(true)}><Plus className="h-4 w-4" />{t('cards.createManual')}</Button>
+              <Button variant="outline" onClick={openManual}><Plus className="h-4 w-4" />{t('cards.createManual')}</Button>
             </div>
           }
         />
@@ -380,11 +405,11 @@ export default function FlashcardsTab({ subjectId, subject }) {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={manualOpen} onOpenChange={(open) => !createFlashcard.isPending && setManualOpen(open)}>
+      <Dialog open={manualOpen} onOpenChange={(open) => { if (!createFlashcard.isPending && !updateFlashcard.isPending) { setManualOpen(open); if (!open) setEditingCard(null); } }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{t('cards.createManual')}</DialogTitle>
-            <DialogDescription>{t('cards.emptyHint')}</DialogDescription>
+            <DialogTitle>{editingCard ? t('cards.editCard') : t('cards.createManual')}</DialogTitle>
+            <DialogDescription>{editingCard ? t('cards.editCardHint') : t('cards.emptyHint')}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <Field label={t('cards.front')} htmlFor="card-front">
@@ -395,10 +420,10 @@ export default function FlashcardsTab({ subjectId, subject }) {
             </Field>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setManualOpen(false)} disabled={createFlashcard.isPending}>{t('common.cancel')}</Button>
-            <Button onClick={addManual} disabled={createFlashcard.isPending}>
-              {createFlashcard.isPending ? <Spinner /> : <Plus className="h-4 w-4" />}
-              {t('cards.addCard')}
+            <Button variant="outline" onClick={() => { setManualOpen(false); setEditingCard(null); }} disabled={createFlashcard.isPending || updateFlashcard.isPending}>{t('common.cancel')}</Button>
+            <Button onClick={addManual} disabled={createFlashcard.isPending || updateFlashcard.isPending}>
+              {(createFlashcard.isPending || updateFlashcard.isPending) ? <Spinner /> : editingCard ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+              {editingCard ? t('common.save') : t('cards.addCard')}
             </Button>
           </DialogFooter>
         </DialogContent>

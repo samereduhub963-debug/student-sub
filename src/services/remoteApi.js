@@ -216,6 +216,23 @@ export const remoteApi = {
     });
   },
 
+  async updateFlashcard(id, patch) {
+    return run(async () => {
+      const clean = { updated_at: new Date().toISOString() };
+      if (typeof patch?.front === 'string') clean.front = patch.front;
+      if (typeof patch?.back === 'string') clean.back = patch.back;
+      return unwrap(await db().from('flashcards').update(clean).eq('id', id).select('*').single());
+    });
+  },
+
+  async deleteQuiz(id) {
+    return run(async () => {
+      const { error } = await db().from('quizzes').delete().eq('id', id);
+      if (error) throw error;
+      return true;
+    });
+  },
+
   async updateNote(id, patch) {
     return run(async () => {
       const clean = { ...patch, updated_at: new Date().toISOString() };
